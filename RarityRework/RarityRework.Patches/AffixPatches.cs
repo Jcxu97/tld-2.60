@@ -182,16 +182,29 @@ internal static class AffixPatches
 	[HarmonyPatch(typeof(PlayerAnimation), "UpdateAnimatorSpeed")]
 	private static class GunReloadSpeed
 	{
+		// The revolver loads one round per pass of a looping state. Each round goes in about 0.6 s of real time
+		// into a pass, whatever the playback speed, so above about 1.8x the pass restarts first and no round loads.
+		// Tested in game: 1.67x loads all 6, 1.9x loads none. Capping only the looping state still loaded none,
+		// so guns that load one round at a time into a larger clip are capped for the whole reload.
+		private const float SingleRoundSpeedCap = 1.6f;
+
 		private static void Postfix(PlayerAnimation __instance)
 		{
 			if (!AffixStore.Enabled || __instance.m_State != PlayerAnimation.State.Reloading)
 			{
 				return;
 			}
-			float factor = DurationFactor(GameManager.GetPlayerManagerComponent()?.m_ItemInHands, "reload");
+			GearItem gear = GameManager.GetPlayerManagerComponent()?.m_ItemInHands;
+			float factor = DurationFactor(gear, "reload");
 			if (factor < 1f && __instance.m_Animator != null)
 			{
-				__instance.m_Animator.speed /= factor;
+				float speed = 1f / factor;
+				GunItem gun = gear.m_GunItem;
+				if (gun != null && gun.RoundsToReloadPerClip == 1 && gun.m_ClipSize > 1)
+				{
+					speed = Math.Min(speed, SingleRoundSpeedCap);
+				}
+				__instance.m_Animator.speed *= speed;
 			}
 		}
 	}
