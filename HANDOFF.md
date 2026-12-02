@@ -1,33 +1,31 @@
 # HANDOFF — tld-2.60
-> Last updated: 2026-11-25 01:00
+> Last updated: 2026-12-02 12:30
 
 ## 当前目标
 
-V13.0 已发版(按 N 网反馈修 bug 的修复版),等群友和 N 网反馈。
+V13.1 已发版(厄难散落刷新、RarityRework 1.2.2 装填修复、终极版加 4 个 mod),等群友和 N 网反馈。
 
 ## 已完成(本轮)
 
-- TldHacks 13.0:删掉 MaybeFlushPlayerDamage 补丁(2.60 空函数,和 Major Miseries 补的 Hypothermia.SetWarmingUp 共用原生地址,启动栈溢出),隔离实例 A/B 实测;再删 Lock.IsLocked(沙盒版)、Panel_BreakDown.ExitInterface 两个共用地址的动态补丁;剧情版编译修好。SCPlusFix++ 2.1.0、MoreBunkers 1.5.0、RarityRework 1.2.1 一起发。
-- 打包:最小包、完整版 4 卷、终极版 182 卷、剧情 1~4 章 2 卷、第五章 3 卷,全部解压比对通过;最小包和完整版的注入器改名 winhttp.dll。本地游戏已部署。
-- 网盘:夸克和百度三个主文件夹改名 v13.0 并核对(1 / 4 / 183,无重复),夸克剧情两个文件夹也换了;选装里 MoreBunkers v1.5,单独版里 RarityRework、SCPlusFix++ 换新(百度那边之前没有这两个)。旧件在两边 OLD。
-- N 网:162 / 164 / 168 换主文件(13.0 / 1.5.0 / 2.1.0),162 / 163 / 164 / 168 的 ModSettings 链接改成 DigitalzombieTLD,162 加了 SCPlusFix++;9 条评论回复已发并读回。
-- 资料库 00 01 02 06 07 08 10 同步到 server(容器 md5 一致),鲸鲸 rules.md 加第 20 条;腾讯文档整篇覆盖到 V13.0。
+- RarityRework 1.2.2:左轮一发一发装,每发要在循环动作里走到约 0.6 秒才算装进,装填加速超过约 1.8 倍会在那之前重来,一发都装不进。`AffixPatches.cs` GunReloadSpeed 对 RoundsToReloadPerClip==1 且弹仓大于 1 的枪整段装填封顶 1.6 倍,游戏里实测 1.67 倍装满 6 发,1.9 倍 0 发。
+- 新 mod CraftingSearchPinyin:给 CraftingSearch(N 网 170)的 SearchCache.Matches 加 Postfix,支持拼音全拼和首字母,汉字表直接链接 TldHacks 的 PinyinData.cs。游戏里 502 个蓝图实测,bengdai / beng dai / 绷带 命中一致,zzzq 0 条。只进终极版。
+- 终极版加 BackgroundLoading(171)、CraftingSearch(170)、FatToFuel(169)和拼音附加;TldHacks 本体只改版本号 13.1。
+- 打包并上传:最小包、完整版 4 卷、终极版 182 卷,夸克和百度都核过(1 / 4 / 183,无重复);两边单独版里 RarityRework zip 换新。腾讯文档覆盖并读回一致;资料库 00 01 06 07 10 26 同步 server(容器 md5 一致),鲸鲸 rules.md 加第 21 条;N 网 162 主文件换 13.1。
 
 ## 下一步
 
-- 等 N 网 Sieben4life 发 TraderMoving 世界重置的 Latest.log,hyuni9937 反馈 MoreBunkers 1.5.0 进地堡还空不空。
-- 群里或 N 网有人报忽略上锁、快速拆解收尾不对,先看 DynamicPatch.cs 这两处改动。
+- 腌肉盒(CuringStorage)闪退:玩家没日志。代码层面查过开盒、放肉、关盒、腌好重生成、存档整条链路,没找到确定原因。交互用的腌肉盒只在场景里,Addressables 里只有外观模型,刷不出来;要玩家说在哪张图、哪一步崩,再去那里复现。可疑点是 SCPlus 让所有装饰物(包括腌肉盒)都能收进背包。
+- 物品生成器刷的家具摆进屋后装饰页签选不中:等用户说是哪件家具。BasinA 实测图层和两个装饰列表都对。
 
 ## 未决问题
 
-- TraderMoving 世界重置没复现,本版不改代码。
-- MoreBunkers 空地堡是推断修复,没进游戏实测。
-- 测试编 TldHacks 加 `-p:NoDeploy=true`;不要无界面启动正式游戏(TldHacks 会当成崩溃,下次进安全模式重置开关)。
+- 厄难补丁(mcmisery)用户决定不实测,生效时 Latest.log 有 `Spawned 'Misery' items`。
+- 夸克 `release.py upload sb ul` 三个包一起传时终极版那个标签页连不上,卡 8 分钟没动;停掉后单独 `upload ul` 就好。以后 sb 和 ul 分开跑。
+- 测试编 TldHacks 加 `-p:NoDeploy=true`;不要无界面启动正式游戏,也不要强杀游戏。
 
 ## 关键文件
 
-- `TldHacks/src/Cheats.cs`、`TldHacks/src/DynamicPatch.cs`
-- `SCPlusFix/SCPlus/SettingsEn.cs`、`MoreBunkers/src/Patches.cs`
-- `_tools/release/bump130.py`、`ult130_pack.py`、`kb130.py`、`bd_prep130.py`、`bd_check130.py`、`qcheck130.py`、`xz130_quark.py`、`bdxz130_prep.py`、`bdxz130_up.py`
-- `_work/release/tencent_doc/bump130_doc.py`、`doc.txt`
-- `D:/GameWork/tld/rarity-check-2.60/`(隔离实例和各次运行日志)
+- `RarityRework/RarityRework.Patches/AffixPatches.cs`(GunReloadSpeed)
+- `CraftingSearchPinyin/src/Mod.cs`
+- `_tools/release/bump131.py`、`ult131_pack.py`、`kb131.py`、`bd_prep131.py`、`bd_up131.py`、`bd_check131.py`、`qcheck131.py`、`xz131_retire.py`
+- `_work/release/tencent_doc/bump131_doc.py`、`doc.txt`

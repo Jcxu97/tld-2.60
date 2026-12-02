@@ -5,7 +5,7 @@ using System.Runtime.Versioning;
 using RarityRework;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(Mod), "Rarity Rework", "1.2.1", "Deadman", null)]
+[assembly: MelonInfo(typeof(Mod), "Rarity Rework", "1.2.2", "Deadman", null)]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonPriority(0)]
 [assembly: MelonIncompatibleAssemblies(new string[] { "ItemRarities", "DisableBreathEffect", "NonPotableToiletWater", "UnlimitedRockCaches", "ContainerTweaks" })]
