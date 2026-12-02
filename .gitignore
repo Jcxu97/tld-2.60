@@ -69,3 +69,5 @@ _tools/ilfix/obj/
 _tools/mcmisery/bin/
 _tools/mcmisery/obj/
 _tools/unpack/__pycache__/
+CraftingSearchPinyin/src/bin/
+CraftingSearchPinyin/src/obj/

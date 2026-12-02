@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CraftingSearchPinyin</AssemblyName>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <TldRoot>D:\Steam\steamapps\common\TheLongDark</TldRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\TldHacks\src\PinyinData.cs" Link="PinyinData.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(TldRoot)\MelonLoader\Il2CppAssemblies\*.dll" Private="false" />
+    <Reference Include="$(TldRoot)\MelonLoader\net6\MelonLoader.dll;$(TldRoot)\MelonLoader\net6\0Harmony.dll;$(TldRoot)\MelonLoader\net6\Il2CppInterop.Runtime.dll;$(TldRoot)\MelonLoader\net6\Il2CppInterop.Common.dll" Private="false" />
+  </ItemGroup>
+</Project>
