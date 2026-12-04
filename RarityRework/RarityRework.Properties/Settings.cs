@@ -4,55 +4,57 @@ using ModSettings;
 
 namespace RarityRework.Properties;
 
+// ModSettings looks up a description key only when Localize is off (DescriptionHolder.SetDescription has it reversed),
+// so descriptions pass the key without Localize. Names, sections and choices need Localize = true.
 internal class Settings : JsonModSettings
 {
 	[Name("RR_RandomAffixes", Localize = true)]
-	[Description("RR_RandomAffixesDesc", Localize = true)]
+	[Description("RR_RandomAffixesDesc")]
 	public bool randomAffixes;
 
 	[Section("RR_TierChances", Localize = true)]
 	[Name("GAMEPLAY_RarityCommon", Localize = true)]
-	[Description("RR_WeightFirstDesc", Localize = true)]
+	[Description("RR_WeightFirstDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightCommon = 45f;
 
 	[Name("GAMEPLAY_RarityUncommon", Localize = true)]
-	[Description("RR_WeightDesc", Localize = true)]
+	[Description("RR_WeightDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightUncommon = 28f;
 
 	[Name("GAMEPLAY_RarityRare", Localize = true)]
-	[Description("RR_WeightRareDesc", Localize = true)]
+	[Description("RR_WeightRareDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightRare = 15f;
 
 	[Name("GAMEPLAY_RarityEpic", Localize = true)]
-	[Description("RR_WeightDesc", Localize = true)]
+	[Description("RR_WeightDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightEpic = 8f;
 
 	[Name("GAMEPLAY_RarityLegendary", Localize = true)]
-	[Description("RR_WeightDesc", Localize = true)]
+	[Description("RR_WeightDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightLegendary = 3.5f;
 
 	[Name("GAMEPLAY_RarityMythic", Localize = true)]
-	[Description("RR_WeightDesc", Localize = true)]
+	[Description("RR_WeightDesc")]
 	[Slider(0f, 100f, 201)]
 	public float weightMythic = 0.5f;
 
 	[Name("GAMEPLAY_RarityUnknown", Localize = true)]
-	[Description("RR_WeightUnknownDesc", Localize = true)]
+	[Description("RR_WeightUnknownDesc")]
 	[Slider(0f, 10f, 101)]
 	public float weightUnknown = 0.1f;
 
 	[Name("RR_DescMode", Localize = true)]
-	[Description("RR_DescModeDesc", Localize = true)]
+	[Description("RR_DescModeDesc")]
 	[Choice(new string[] { "RR_DescOff", "RR_DescReplace", "RR_DescAppend" }, Localize = true)]
 	public int descMode = 1;
 
 	[Name("RR_CustomColours", Localize = true)]
-	[Description("RR_CustomColoursDesc", Localize = true)]
+	[Description("RR_CustomColoursDesc")]
 	public bool customColours;
 
 	[Section("GAMEPLAY_RarityCommon", Localize = true)]
