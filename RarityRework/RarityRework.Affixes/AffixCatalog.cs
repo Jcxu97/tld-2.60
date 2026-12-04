@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using Il2Cpp;
+using Newtonsoft.Json;
 using RarityRework.Enums;
 using RarityRework.Managers;
 using RarityRework.Properties;
+using RarityRework.Utilities;
 using UnityEngine;
 
 namespace RarityRework.Affixes;
@@ -24,20 +26,24 @@ internal sealed class AffixDef
 {
 	internal readonly string Id;
 	internal readonly string Name;
+	internal readonly string En;
 	internal readonly float Min;
 	internal readonly float Max;
 	internal readonly bool Points;
 	internal readonly bool Lower;
 
-	internal AffixDef(string id, string name, float min, float max, bool lower = false, bool points = false)
+	internal AffixDef(string id, string name, string en, float min, float max, bool lower = false, bool points = false)
 	{
 		Id = id;
 		Name = name;
+		En = en;
 		Min = min;
 		Max = max;
 		Lower = lower;
 		Points = points;
 	}
+
+	internal string Label => I18n.T(Name, En);
 }
 
 internal static class AffixCatalog
@@ -56,14 +62,16 @@ internal static class AffixCatalog
 		[GearKind.Medicine] = new[] { "heal", "quickuse", "weight" }
 	};
 
-	// Weights come from the settings, index 1..6 as in Rarities. All zero means the defaults.
-	private static readonly float[] DefaultWeights = { 0f, 45f, 28f, 15f, 8f, 3.5f, 0.5f };
+	internal const int Top = (int)Rarities.Unknown;
+
+	// Weights come from the settings, index 1..7 as in Rarities. All zero means the defaults.
+	private static readonly float[] DefaultWeights = { 0f, 45f, 28f, 15f, 8f, 3.5f, 0.5f, 0.1f };
 
 	private static int PickTier(double roll)
 	{
 		float[] w = Settings.Instance.TierWeights();
 		float sum = 0f;
-		for (int i = 1; i <= 6; i++)
+		for (int i = 1; i <= Top; i++)
 		{
 			w[i] = System.Math.Max(0f, w[i]);
 			sum += w[i];
@@ -71,12 +79,12 @@ internal static class AffixCatalog
 		if (sum <= 0f)
 		{
 			w = DefaultWeights;
-			sum = 100f;
+			sum = 100.1f;
 		}
 		double pick = roll * sum;
 		double acc = 0;
 		int last = 1;
-		for (int i = 1; i <= 6; i++)
+		for (int i = 1; i <= Top; i++)
 		{
 			if (w[i] <= 0f)
 			{
@@ -92,60 +100,67 @@ internal static class AffixCatalog
 		return last;
 	}
 
-	// Index 1..6 as in Rarities. Mythic doubles the raw roll.
-	internal static readonly float[] Boost = { 1f, 1f, 1.3f, 1.4f, 1.5f, 1.6f, 2f };
+	// Index 1..7 as in Rarities. Mythic doubles the raw roll.
+	internal static readonly float[] Boost = { 1f, 1f, 1.3f, 1.4f, 1.5f, 1.6f, 2f, 2.5f };
 
 	// Reductions stop at 90% so wear, weight or time never reach zero.
 	internal const float LowerCap = 0.9f;
 
-	private static readonly string[] MetalNames = { "", "锈铁", "熟铁", "精钢", "淬火钢", "黑钢", "陨铁" };
-	private static readonly string[] WoodNames = { "", "白桦", "枫木", "橡木", "白蜡木", "紫杉", "乌木" };
-	private static readonly string[] ClothNames = { "", "旧料", "结实", "精纺", "加厚", "极地", "传世" };
-	private static readonly string[] MedNames = { "", "粗制", "常规", "精制", "药厂", "军用", "特效" };
+	private static readonly string[] MetalNames = { "", "锈铁", "熟铁", "精钢", "淬火钢", "黑钢", "陨铁", "？？？" };
+	private static readonly string[] WoodNames = { "", "白桦", "枫木", "橡木", "白蜡木", "紫杉", "乌木", "？？？" };
+	private static readonly string[] ClothNames = { "", "旧料", "结实", "精纺", "加厚", "极地", "传世", "？？？" };
+	private static readonly string[] MedNames = { "", "粗制", "常规", "精制", "药厂", "军用", "特效", "？？？" };
+
+	private static readonly string[] MetalNamesEn = { "", "Rusty Iron", "Wrought Iron", "Fine Steel", "Tempered Steel", "Blacksteel", "Meteoric Iron", "???" };
+	private static readonly string[] WoodNamesEn = { "", "Birch", "Maple", "Oak", "Ash", "Yew", "Ebony", "???" };
+	private static readonly string[] ClothNamesEn = { "", "Worn", "Sturdy", "Fine", "Padded", "Arctic", "Heirloom", "???" };
+	private static readonly string[] MedNamesEn = { "", "Crude", "Standard", "Refined", "Pharma", "Military", "Potent", "???" };
+
+	private static readonly Color VoidTint = new Color(0.35f, 0.2f, 0.45f);
 
 	private static readonly Color[] MetalTints =
 	{
 		Color.white, new Color(0.78f, 0.58f, 0.46f), new Color(0.82f, 0.82f, 0.82f), new Color(0.96f, 0.97f, 1f),
-		new Color(0.74f, 0.84f, 1f), new Color(0.45f, 0.45f, 0.5f), new Color(0.82f, 0.62f, 0.92f)
+		new Color(0.74f, 0.84f, 1f), new Color(0.45f, 0.45f, 0.5f), new Color(0.82f, 0.62f, 0.92f), VoidTint
 	};
 
 	private static readonly Color[] WoodTints =
 	{
 		Color.white, new Color(1f, 0.97f, 0.9f), new Color(1f, 0.86f, 0.7f), new Color(0.86f, 0.7f, 0.5f),
-		new Color(0.95f, 0.9f, 0.8f), new Color(0.8f, 0.5f, 0.4f), new Color(0.36f, 0.3f, 0.3f)
+		new Color(0.95f, 0.9f, 0.8f), new Color(0.8f, 0.5f, 0.4f), new Color(0.36f, 0.3f, 0.3f), VoidTint
 	};
 
 	static AffixCatalog()
 	{
-		Add(new AffixDef("warmth", "温暖加成", 0.05f, 0.30f));
-		Add(new AffixDef("wetwarmth", "潮湿时温暖加成", 0.10f, 0.50f));
-		Add(new AffixDef("windproof", "防风加成", 0.05f, 0.30f));
-		Add(new AffixDef("waterproof", "防水性能", 0.05f, 0.30f));
-		Add(new AffixDef("tough", "坚韧程度", 0.05f, 0.30f));
-		Add(new AffixDef("dry", "干燥速度", 0.10f, 0.60f));
-		Add(new AffixDef("wear", "状态损耗", 0.10f, 0.50f, lower: true));
-		Add(new AffixDef("sprint", "行动力惩罚", 0.10f, 0.50f, lower: true));
-		Add(new AffixDef("damage", "伤害", 0.05f, 0.25f));
-		Add(new AffixDef("bowdamage", "伤害", 0.05f, 0.25f));
-		Add(new AffixDef("steady", "瞄准晃动", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("recoil", "后坐力", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("reload", "装填时间", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("reliable", "卡壳几率", 0.20f, 0.80f, lower: true));
-		Add(new AffixDef("struggle", "打斗伤害", 0.10f, 0.40f));
-		Add(new AffixDef("flee", "打斗中野生动物逃离几率", 0.10f, 0.40f));
-		Add(new AffixDef("harvest", "采集尸骸时间", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("breakdown", "场景物件拆解时间", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("craft", "制造和修理时间", 0.10f, 0.30f, lower: true));
-		Add(new AffixDef("firechance", "生火成功几率", 5f, 25f, points: true));
-		Add(new AffixDef("firefast", "生火时间", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("battery", "照明时间", 0.20f, 1.00f));
-		Add(new AffixDef("recharge", "充电时间", 0.20f, 0.50f, lower: true));
-		Add(new AffixDef("fuel", "燃料消耗", 0.10f, 0.40f, lower: true));
-		Add(new AffixDef("heat", "取暖温度", 0.10f, 0.40f));
-		Add(new AffixDef("durable", "状态损耗", 0.10f, 0.50f, lower: true));
-		Add(new AffixDef("weight", "重量", 0.05f, 0.30f, lower: true));
-		Add(new AffixDef("heal", "状态恢复", 0.20f, 1.00f));
-		Add(new AffixDef("quickuse", "使用时间", 0.20f, 0.60f, lower: true));
+		Add(new AffixDef("warmth", "温暖加成", "Warmth", 0.05f, 0.30f));
+		Add(new AffixDef("wetwarmth", "潮湿时温暖加成", "Warmth when wet", 0.10f, 0.50f));
+		Add(new AffixDef("windproof", "防风加成", "Windproof", 0.05f, 0.30f));
+		Add(new AffixDef("waterproof", "防水性能", "Waterproof", 0.05f, 0.30f));
+		Add(new AffixDef("tough", "坚韧程度", "Toughness", 0.05f, 0.30f));
+		Add(new AffixDef("dry", "干燥速度", "Drying speed", 0.10f, 0.60f));
+		Add(new AffixDef("wear", "状态损耗", "Condition loss", 0.10f, 0.50f, lower: true));
+		Add(new AffixDef("sprint", "行动力惩罚", "Mobility penalty", 0.10f, 0.50f, lower: true));
+		Add(new AffixDef("damage", "伤害", "Damage", 0.05f, 0.25f));
+		Add(new AffixDef("bowdamage", "伤害", "Damage", 0.05f, 0.25f));
+		Add(new AffixDef("steady", "瞄准晃动", "Aim sway", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("recoil", "后坐力", "Recoil", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("reload", "装填时间", "Reload time", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("reliable", "卡壳几率", "Misfire chance", 0.20f, 0.80f, lower: true));
+		Add(new AffixDef("struggle", "打斗伤害", "Struggle damage", 0.10f, 0.40f));
+		Add(new AffixDef("flee", "打斗中野生动物逃离几率", "Chance a wild animal flees a struggle", 0.10f, 0.40f));
+		Add(new AffixDef("harvest", "采集尸骸时间", "Carcass harvest time", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("breakdown", "场景物件拆解时间", "Break-down time", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("craft", "制造和修理时间", "Crafting and repair time", 0.10f, 0.30f, lower: true));
+		Add(new AffixDef("firechance", "生火成功几率", "Fire start chance", 5f, 25f, points: true));
+		Add(new AffixDef("firefast", "生火时间", "Fire start time", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("battery", "照明时间", "Light duration", 0.20f, 1.00f));
+		Add(new AffixDef("recharge", "充电时间", "Recharge time", 0.20f, 0.50f, lower: true));
+		Add(new AffixDef("fuel", "燃料消耗", "Fuel use", 0.10f, 0.40f, lower: true));
+		Add(new AffixDef("heat", "取暖温度", "Heat", 0.10f, 0.40f));
+		Add(new AffixDef("durable", "状态损耗", "Condition loss", 0.10f, 0.50f, lower: true));
+		Add(new AffixDef("weight", "重量", "Weight", 0.05f, 0.30f, lower: true));
+		Add(new AffixDef("heal", "状态恢复", "Condition restored", 0.20f, 1.00f));
+		Add(new AffixDef("quickuse", "使用时间", "Use time", 0.20f, 0.60f, lower: true));
 	}
 
 	private static void Add(AffixDef def)
@@ -206,21 +221,22 @@ internal static class AffixCatalog
 		return GearKind.None;
 	}
 
-	internal static string MaterialName(GearKind kind, int tier)
+	// The save keeps the Chinese name. Display reads the name for the current language.
+	internal static string MaterialName(GearKind kind, int tier, bool zh = true)
 	{
 		return kind switch
 		{
-			GearKind.Clothing => ClothNames[tier],
-			GearKind.Bow => WoodNames[tier],
-			GearKind.Medicine => MedNames[tier],
-			_ => MetalNames[tier]
+			GearKind.Clothing => (zh ? ClothNames : ClothNamesEn)[tier],
+			GearKind.Bow => (zh ? WoodNames : WoodNamesEn)[tier],
+			GearKind.Medicine => (zh ? MedNames : MedNamesEn)[tier],
+			_ => (zh ? MetalNames : MetalNamesEn)[tier]
 		};
 	}
 
 	internal static bool TryGetTint(GearKind kind, int tier, out Color tint)
 	{
 		tint = kind == GearKind.Bow ? WoodTints[tier] : MetalTints[tier];
-		return kind != GearKind.Clothing && kind != GearKind.Medicine;
+		return tier == Top || (kind != GearKind.Clothing && kind != GearKind.Medicine);
 	}
 
 	internal static bool RemoveInapplicable(GearItem gi, GearKind kind, ItemRoll roll)
@@ -315,16 +331,34 @@ internal static class AffixCatalog
 		ItemRoll roll = new ItemRoll { t = tier, m = MaterialName(kind, tier), ApplicabilityChecked = true };
 		List<string> pool = new List<string>(Pools[kind]);
 		pool.RemoveAll(id => !Applies(gi, id));
-		int count = System.Math.Min(tier - 1, pool.Count);
+		bool top = tier == Top;
+		if (top)
+		{
+			// The tier itself makes the item indestructible, so wear affixes would show a number that does nothing.
+			pool.RemoveAll(id => id is "durable" or "wear");
+		}
+		int count = System.Math.Min(top ? 5 : tier - 1, pool.Count);
 		float lo = (tier - 1) / 10f;
 		for (int i = 0; i < count; i++)
 		{
 			int k = rng.Next(pool.Count);
 			AffixDef def = Defs[pool[k]];
 			pool.RemoveAt(k);
-			float r = lo + (1f - lo) * (float)rng.NextDouble();
+			float r = top ? 1f : lo + (1f - lo) * (float)rng.NextDouble();
 			float v = def.Min + (def.Max - def.Min) * r;
 			roll.a[def.Id] = def.Points ? Mathf.Round(v) : Mathf.Round(v * 100f) / 100f;
+		}
+		if (top)
+		{
+			List<string> anomalies = Anomalies.PoolFor(gi, kind);
+			roll.x = new List<string>();
+			for (int i = 0; i < 2 && anomalies.Count > 0; i++)
+			{
+				int k = rng.Next(anomalies.Count);
+				roll.x.Add(anomalies[k]);
+				anomalies.RemoveAt(k);
+			}
+			roll.d = rng.Next(Lore.Texts.Length);
 		}
 		return roll;
 	}
@@ -337,7 +371,21 @@ internal sealed class ItemRoll
 	public string m;
 
 	public Dictionary<string, float> a = new Dictionary<string, float>();
+
+	[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+	public List<string> x;
+
+	[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+	public int? d;
+
 	internal bool ApplicabilityChecked;
+
+	internal bool Top => t == AffixCatalog.Top;
+
+	internal bool Has(string anomaly)
+	{
+		return x != null && x.Contains(anomaly);
+	}
 
 	// Stored values are the raw roll. The tier boost is applied on read, so saved items follow boost changes.
 	internal float Get(string id)
@@ -346,7 +394,7 @@ internal sealed class ItemRoll
 		{
 			return 0f;
 		}
-		v *= AffixCatalog.Boost[Mathf.Clamp(t, 0, 6)];
+		v *= AffixCatalog.Boost[Mathf.Clamp(t, 0, AffixCatalog.Top)];
 		return AffixCatalog.Defs.TryGetValue(id, out AffixDef d) && d.Lower ? Mathf.Min(v, AffixCatalog.LowerCap) : v;
 	}
 }

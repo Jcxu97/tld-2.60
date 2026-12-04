@@ -4,9 +4,9 @@ internal static class BuildInfo
 {
 	public const string Name = "Rarity Rework";
 
-	public const string Version = "1.2.1";
+	public const string Version = "1.3.0";
 
-	public const string Author = "Deadman";
+	public const string Author = "Jcxu97";
 
 	public const string DownloadLink = "";
 

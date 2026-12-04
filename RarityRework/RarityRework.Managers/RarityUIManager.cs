@@ -141,6 +141,7 @@ internal static class RarityUIManager
 				Rarities.Epic => new Color(Settings.Instance.epicRed, Settings.Instance.epicGreen, Settings.Instance.epicBlue, alpha), 
 				Rarities.Legendary => new Color(Settings.Instance.legendaryRed, Settings.Instance.legendaryGreen, Settings.Instance.legendaryBlue, alpha), 
 				Rarities.Mythic => new Color(Settings.Instance.mythicRed, Settings.Instance.mythicGreen, Settings.Instance.mythicBlue, alpha), 
+				Rarities.Unknown => new Color(0.55f, 0.15f, 0.85f, alpha), 
 				_ => new Color(1f, 1f, 1f, secondAlpha), 
 			});
 		}
@@ -152,6 +153,7 @@ internal static class RarityUIManager
 			Rarities.Epic => new Color(0.7f, 0.3f, 0.9f, alpha), 
 			Rarities.Legendary => new Color(0.9f, 0.5f, 0.2f, alpha), 
 			Rarities.Mythic => new Color(0.9f, 0.15f, 0.15f, alpha), 
+			Rarities.Unknown => new Color(0.55f, 0.15f, 0.85f, alpha), 
 			_ => new Color(1f, 1f, 1f, secondAlpha), 
 		});
 	}
@@ -166,6 +168,7 @@ internal static class RarityUIManager
 			Rarities.Epic => Localization.Get("GAMEPLAY_RarityEpic"), 
 			Rarities.Legendary => Localization.Get("GAMEPLAY_RarityLegendary"), 
 			Rarities.Mythic => Localization.Get("GAMEPLAY_RarityMythic"), 
+			Rarities.Unknown => Localization.Get("GAMEPLAY_RarityUnknown"), 
 			_ => string.Empty, 
 		};
 	}
@@ -295,14 +298,10 @@ internal static class RarityUIManager
 		{
 			return;
 		}
-		MythicGlowEffect glow = ((Component)val).GetComponent<MythicGlowEffect>();
 		if (RarityManager.IsUnidentified(gearItem))
 		{
-			if ((Object)(object)glow != (Object)null)
-			{
-				Object.Destroy((Object)(object)glow);
-			}
-			val.text = "未鉴定";
+			RemoveEffects(val);
+			val.text = Localization.Get("GAMEPLAY_RarityUnidentified");
 			((Component)val).gameObject.SetActive(true);
 			((UIWidget)val).color = new Color(0.75f, 0.75f, 0.75f, 1f);
 			return;
@@ -315,15 +314,38 @@ internal static class RarityUIManager
 		}
 		val.text = GetRarityLocalizationKey(rarity);
 		((Component)val).gameObject.SetActive(true);
-		MythicGlowEffect component = ((Component)val).GetComponent<MythicGlowEffect>();
-		if ((Object)(object)component != (Object)null)
+		RemoveEffects(val, rarity);
+		GameObject go = ((Component)val).gameObject;
+		bool kept = (rarity == Rarities.Mythic && (Object)(object)go.GetComponent<MythicGlowEffect>() != (Object)null) ||
+			(rarity == Rarities.Unknown && (Object)(object)go.GetComponent<RainbowEffect>() != (Object)null);
+		if (kept)
 		{
-			Object.Destroy((Object)(object)component);
-		}
-		if (rarity == Rarities.Mythic)
-		{
-			((Component)val).gameObject.AddComponent<MythicGlowEffect>();
+			return;
 		}
 		((UIWidget)val).color = GetRarityColour(rarity);
+		if (rarity == Rarities.Mythic)
+		{
+			go.AddComponent<MythicGlowEffect>();
+		}
+		else if (rarity == Rarities.Unknown)
+		{
+			go.AddComponent<RainbowEffect>();
+		}
+	}
+
+	// The effects put their start colour back in OnDisable. A deferred Destroy would run that after the new tier's
+	// colour is set, so they are removed immediately. The effect of the tier being shown stays, so its animation keeps going.
+	private static void RemoveEffects(UILabel label, Rarities keep = Rarities.None)
+	{
+		MythicGlowEffect glow = ((Component)label).GetComponent<MythicGlowEffect>();
+		if ((Object)(object)glow != (Object)null && keep != Rarities.Mythic)
+		{
+			Object.DestroyImmediate((Object)(object)glow);
+		}
+		RainbowEffect rainbow = ((Component)label).GetComponent<RainbowEffect>();
+		if ((Object)(object)rainbow != (Object)null && keep != Rarities.Unknown)
+		{
+			Object.DestroyImmediate((Object)(object)rainbow);
+		}
 	}
 }

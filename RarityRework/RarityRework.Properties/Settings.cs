@@ -6,103 +6,113 @@ namespace RarityRework.Properties;
 
 internal class Settings : JsonModSettings
 {
-	[Name("随机词条模式")]
-	[Description("开启后衣物、武器和工具逐件随机档位、材质和词条；关闭时按固定分档表显示。游戏内切换后需重新读档才完全生效，已掷出的词条不会丢失")]
+	[Name("RR_RandomAffixes", Localize = true)]
+	[Description("RR_RandomAffixesDesc", Localize = true)]
 	public bool randomAffixes;
 
-	[Section("随机档位概率")]
-	[Name("普通")]
-	[Description("新掷出的物品落到这一档的权重。拉到 0 就不出这一档，六档按比例分摊，加起来不用等于 100。已经掷过的物品不变")]
+	[Section("RR_TierChances", Localize = true)]
+	[Name("GAMEPLAY_RarityCommon", Localize = true)]
+	[Description("RR_WeightFirstDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightCommon = 45f;
 
-	[Name("优秀")]
-	[Description("同上，拉到 0 就不出这一档")]
+	[Name("GAMEPLAY_RarityUncommon", Localize = true)]
+	[Description("RR_WeightDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightUncommon = 28f;
 
-	[Name("精良")]
-	[Description("同上，拉到 0 就不出这一档。原本就是史诗以上的物品最低给精良，这条不受影响")]
+	[Name("GAMEPLAY_RarityRare", Localize = true)]
+	[Description("RR_WeightRareDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightRare = 15f;
 
-	[Name("史诗")]
-	[Description("同上，拉到 0 就不出这一档")]
+	[Name("GAMEPLAY_RarityEpic", Localize = true)]
+	[Description("RR_WeightDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightEpic = 8f;
 
-	[Name("传说")]
-	[Description("同上，拉到 0 就不出这一档")]
+	[Name("GAMEPLAY_RarityLegendary", Localize = true)]
+	[Description("RR_WeightDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightLegendary = 3.5f;
 
-	[Name("神话")]
-	[Description("同上，拉到 0 就不出这一档")]
+	[Name("GAMEPLAY_RarityMythic", Localize = true)]
+	[Description("RR_WeightDesc", Localize = true)]
 	[Slider(0f, 100f, 201)]
 	public float weightMythic = 0.5f;
 
-	[Name("自定义颜色")]
-	[Description("开启后可以自定义每个档位的颜色")]
+	[Name("GAMEPLAY_RarityUnknown", Localize = true)]
+	[Description("RR_WeightUnknownDesc", Localize = true)]
+	[Slider(0f, 10f, 101)]
+	public float weightUnknown = 0.1f;
+
+	[Name("RR_DescMode", Localize = true)]
+	[Description("RR_DescModeDesc", Localize = true)]
+	[Choice(new string[] { "RR_DescOff", "RR_DescReplace", "RR_DescAppend" }, Localize = true)]
+	public int descMode = 1;
+
+	[Name("RR_CustomColours", Localize = true)]
+	[Description("RR_CustomColoursDesc", Localize = true)]
 	public bool customColours;
 
-	[Section("普通")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityCommon", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float commonRed = 0.6f;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float commonGreen = 0.6f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float commonBlue = 0.6f;
 
-	[Section("优秀")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityUncommon", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float uncommonRed = 0.3f;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float uncommonGreen = 0.7f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float uncommonBlue;
 
-	[Section("精良")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityRare", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float rareRed;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float rareGreen = 0.6f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float rareBlue = 0.9f;
 
-	[Section("史诗")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityEpic", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float epicRed = 0.7f;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float epicGreen = 0.3f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float epicBlue = 0.9f;
 
-	[Section("传说")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityLegendary", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float legendaryRed = 0.9f;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float legendaryGreen = 0.5f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float legendaryBlue = 0.2f;
 
-	[Section("神话")]
-	[Name("红色")]
+	[Section("GAMEPLAY_RarityMythic", Localize = true)]
+	[Name("RR_Red", Localize = true)]
 	public float mythicRed = 0.9f;
 
-	[Name("绿色")]
+	[Name("RR_Green", Localize = true)]
 	public float mythicGreen = 0.15f;
 
-	[Name("蓝色")]
+	[Name("RR_Blue", Localize = true)]
 	public float mythicBlue = 0.15f;
 
 	internal static Settings Instance { get; }
@@ -114,7 +124,7 @@ internal class Settings : JsonModSettings
 
 	internal static void OnLoad()
 	{
-		Instance.AddToModSettings($"物品稀有度重制 v{BuildInfo.Version}");
+		Instance.AddToModSettings(I18n.T("物品稀有度重制", "Rarity Rework") + $" v{BuildInfo.Version}");
 		Instance.RefreshFields();
 		Instance.RefreshGUI();
 	}
@@ -128,12 +138,12 @@ internal class Settings : JsonModSettings
 		}
 	}
 
-	private static readonly string[] WeightFields = { "weightCommon", "weightUncommon", "weightRare", "weightEpic", "weightLegendary", "weightMythic" };
+	private static readonly string[] WeightFields = { "weightCommon", "weightUncommon", "weightRare", "weightEpic", "weightLegendary", "weightMythic", "weightUnknown", "descMode" };
 
-	// Index 1..6 matches Rarities.
+	// Index 1..7 matches Rarities.
 	internal float[] TierWeights()
 	{
-		return new[] { 0f, weightCommon, weightUncommon, weightRare, weightEpic, weightLegendary, weightMythic };
+		return new[] { 0f, weightCommon, weightUncommon, weightRare, weightEpic, weightLegendary, weightMythic, weightUnknown };
 	}
 
 	static Settings()

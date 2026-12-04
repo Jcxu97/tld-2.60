@@ -8,5 +8,6 @@ public enum Rarities
 	Rare,
 	Epic,
 	Legendary,
-	Mythic
+	Mythic,
+	Unknown
 }

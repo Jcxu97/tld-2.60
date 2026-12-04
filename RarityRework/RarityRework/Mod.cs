@@ -13,6 +13,17 @@ internal sealed class Mod : MelonMod
 	{
 		LoadLocalizations();
 		Settings.OnLoad();
+		Patches.AnomalyPatches.Init(HarmonyInstance);
+	}
+
+	public override void OnUpdate()
+	{
+		Patches.AnomalyPatches.Tick();
+	}
+
+	public override void OnGUI()
+	{
+		Patches.AnomalyPatches.OnGUI();
 	}
 
 	public override void OnLateInitializeMelon()

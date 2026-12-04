@@ -34,6 +34,10 @@ internal static class TldHacksCompat
 		{
 			sb.Append(kv.Key).Append(kv.Value.ToString("0.00"));
 		}
+		if (roll.x != null)
+		{
+			sb.Append(string.Join(",", roll.x)).Append(roll.d);
+		}
 		__result = sb.ToString();
 	}
 }

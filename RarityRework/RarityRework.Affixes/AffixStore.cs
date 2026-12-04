@@ -166,7 +166,7 @@ internal static class AffixStore
 		roll = AffixCatalog.Roll(gi, kind, Fnv($"{SaveGameSystem.GetCurrentSaveName()}:{seedSource}#{uses}"));
 		rolls[key] = roll;
 		dirty = true;
-		MelonLogger.Msg($"[RarityRework] rolled {gi.name} guid {key}: tier {roll.t} {roll.m} {JsonConvert.SerializeObject(roll.a)}");
+		MelonLogger.Msg($"[RarityRework] rolled {gi.name} guid {key}: tier {roll.t} {roll.m} {JsonConvert.SerializeObject(roll.a)} {(roll.x == null ? "" : string.Join(",", roll.x))}");
 		return roll;
 	}
 

@@ -4,6 +4,8 @@ using HarmonyLib;
 using Il2Cpp;
 using Il2CppTLD.IntBackedUnit;
 using RarityRework.Affixes;
+using RarityRework.Properties;
+using RarityRework.Utilities;
 
 namespace RarityRework.Patches;
 
@@ -33,7 +35,11 @@ internal static class AffixPatches
 	private static float DurationFactor(GearItem tool, string id)
 	{
 		ItemRoll r = AffixStore.Get(tool);
-		return r == null ? 1f : 1f - r.Get(id);
+		if (r == null)
+		{
+			return 1f;
+		}
+		return id == "harvest" && r.Has("butcher") ? 0.01f : 1f - r.Get(id);
 	}
 
 	[HarmonyPatch(typeof(Inventory), "AddGear")]
@@ -61,7 +67,8 @@ internal static class AffixPatches
 			{
 				b = AffixStore.GetOrRoll(gearToAdd);
 			}
-			if ((a?.t ?? 0) != (b?.t ?? 0))
+			// ？？？ stacks keep their own anomalies, so only the same roll may stack.
+			if ((a?.t ?? 0) != (b?.t ?? 0) || (a?.Top == true && (a.d != b.d || !string.Join(",", a.x ?? new()).Equals(string.Join(",", b.x ?? new())))))
 			{
 				__result = false;
 			}
@@ -108,19 +115,87 @@ internal static class AffixPatches
 		private static void Postfix()
 		{
 			AffixStore.Reset();
+			AnomalyPatches.Reset();
 		}
 	}
 
 	[HarmonyPatch(typeof(GearItem), "Degrade")]
 	private static class GearItemDegrade
 	{
-		private static void Prefix(GearItem __instance, ref float hp)
+		private static bool Prefix(GearItem __instance, ref float hp)
 		{
 			ItemRoll r = AffixStore.Get(__instance);
-			if (r != null)
+			if (r == null)
 			{
-				hp *= 1f - r.Get(__instance.m_ClothingItem != null ? "wear" : "durable");
+				return true;
 			}
+			if (r.Top)
+			{
+				return false;
+			}
+			hp *= 1f - r.Get(__instance.m_ClothingItem != null ? "wear" : "durable");
+			return true;
+		}
+	}
+
+	[HarmonyPatch(typeof(GearItem), "WearOut")]
+	private static class GearItemWearOut
+	{
+		private static bool Prefix(GearItem __instance)
+		{
+			return AffixStore.Get(__instance)?.Top != true;
+		}
+	}
+
+	[HarmonyPatch(typeof(GearItem), "DegradeOnUse")]
+	private static class GearItemDegradeOnUse
+	{
+		private static bool Prefix(GearItem __instance)
+		{
+			return AffixStore.Get(__instance)?.Top != true;
+		}
+	}
+
+	[HarmonyPatch(typeof(GearItem), "SetNormalizedHP")]
+	private static class GearItemSetHP
+	{
+		private static void Prefix(GearItem __instance, ref float condition)
+		{
+			if (AffixStore.Get(__instance)?.Top == true)
+			{
+				condition = 1f;
+			}
+		}
+	}
+
+	private static bool IsTopExamined(Panel_Inventory_Examine panel)
+	{
+		return AffixStore.Get(panel?.m_GearItem)?.Top == true;
+	}
+
+	[HarmonyPatch(typeof(Panel_Inventory_Examine), "CanHarvest")]
+	private static class ExamineCanHarvest
+	{
+		private static void Postfix(Panel_Inventory_Examine __instance, ref bool __result)
+		{
+			if (__result && IsTopExamined(__instance))
+			{
+				__result = false;
+			}
+		}
+	}
+
+	[HarmonyPatch(typeof(Panel_Inventory_Examine), "StartHarvest")]
+	private static class ExamineStartHarvest
+	{
+		private static bool Prefix(Panel_Inventory_Examine __instance)
+		{
+			if (!IsTopExamined(__instance))
+			{
+				return true;
+			}
+			HUDMessage.AddMessage(I18n.T("？？？ 无法被拆解", "??? items cannot be harvested"), false, false);
+			return false;
 		}
 	}
 
@@ -152,6 +227,10 @@ internal static class AffixPatches
 				{
 					bullet.Damage *= 1f + bonus;
 				}
+			}
+			if (projectile != null)
+			{
+				AnomalyPatches.OnGunFired(__instance, projectile.GetComponent<vp_Bullet>()?.Damage ?? __instance.m_DamageHP);
 			}
 		}
 	}
@@ -216,7 +295,9 @@ internal static class AffixPatches
 		{
 			if (starter != null && __result > 0f)
 			{
-				__result *= DurationFactor(starter.GetComponent<GearItem>(), "firefast");
+				GearItem gi = starter.GetComponent<GearItem>();
+				float factor = DurationFactor(gi, "firefast");
+				__result *= AffixStore.Get(gi)?.Has("skyfire") == true ? Math.Min(factor, 0.1f) : factor;
 			}
 		}
 	}
@@ -259,6 +340,92 @@ internal static class AffixPatches
 		}
 	}
 
+	// The vanilla flashlight lights only during an aurora, so its battery and the light affixes did nothing.
+	// Rolled flashlights work at any time and drain their battery outside an aurora, as Universal Tweaks does.
+	private static bool Rolled(FlashlightItem light)
+	{
+		return AffixStore.Get(light.m_GearItem) != null;
+	}
+
+	[HarmonyPatch(typeof(FlashlightItem), "IsLit")]
+	private static class FlashlightIsLit
+	{
+		private static bool Prefix(FlashlightItem __instance, ref bool __result)
+		{
+			if (!Rolled(__instance))
+			{
+				return true;
+			}
+			__result = __instance.IsOn();
+			return false;
+		}
+	}
+
+	[HarmonyPatch(typeof(FlashlightItem), "GetNormalizedCharge")]
+	private static class FlashlightCharge
+	{
+		private static bool Prefix(FlashlightItem __instance, ref float __result)
+		{
+			if (!Rolled(__instance))
+			{
+				return true;
+			}
+			__result = __instance.m_CurrentBatteryCharge;
+			return false;
+		}
+	}
+
+	[HarmonyPatch(typeof(FlashlightItem), "EnableLights")]
+	private static class FlashlightLights
+	{
+		private static bool Prefix(FlashlightItem __instance, FlashlightItem.State state)
+		{
+			if (!Rolled(__instance))
+			{
+				return true;
+			}
+			__instance.m_AuroraField.Enable(state == FlashlightItem.State.High);
+			// The first-person model lights the beam while the flashlight is in hands.
+			if (__instance.m_GearItem == GameManager.GetPlayerManagerComponent().m_ItemInHands)
+			{
+				state = FlashlightItem.State.Off;
+			}
+			bool on = state is FlashlightItem.State.Low or FlashlightItem.State.High;
+			bool high = state == FlashlightItem.State.High;
+			bool outdoor = GameManager.GetWeatherComponent().UseOutdoorLightingForLightSources();
+			__instance.m_FxObjectLow.SetActive(state == FlashlightItem.State.Low);
+			__instance.m_FxObjectHigh.SetActive(high);
+			__instance.m_LightIndoor.enabled = !outdoor && on;
+			__instance.m_LightIndoorHigh.enabled = !outdoor && high;
+			__instance.m_LightOutdoor.enabled = outdoor && on;
+			__instance.m_LightOutdoorHigh.enabled = outdoor && high;
+			return false;
+		}
+	}
+
+	[HarmonyPatch(typeof(FlashlightItem), "Update")]
+	private static class FlashlightDrain
+	{
+		private static void Postfix(FlashlightItem __instance)
+		{
+			if (__instance.m_State is not (FlashlightItem.State.Low or FlashlightItem.State.High) || GameManager.GetAuroraManager().AuroraIsActive() || Il2CppTLD.Electrostatic.ElectrostaticForce.IsActive || !Rolled(__instance))
+			{
+				return;
+			}
+			float hours = GameManager.GetTimeOfDayComponent().GetTODHours(UnityEngine.Time.deltaTime);
+			float duration = __instance.m_State == FlashlightItem.State.Low ? __instance.m_LowBeamDuration : __instance.m_HighBeamDuration;
+			if (duration > 0f)
+			{
+				__instance.m_CurrentBatteryCharge -= hours / duration;
+			}
+			if (__instance.m_CurrentBatteryCharge <= 0f)
+			{
+				__instance.m_CurrentBatteryCharge = 0f;
+				__instance.m_State = FlashlightItem.State.Off;
+			}
+		}
+	}
+
 	[HarmonyPatch(typeof(GearItem), "DisplayName", MethodType.Getter)]
 	private static class GearItemDisplayName
 	{
@@ -267,9 +434,14 @@ internal static class AffixPatches
 			ItemRoll r = AffixStore.Get(__instance);
 			if (r != null && !string.IsNullOrEmpty(r.m))
 			{
-				__result = r.m + " " + __result;
+				__result = Material(__instance, r) + " " + __result;
 			}
 		}
+	}
+
+	private static string Material(GearItem gi, ItemRoll r)
+	{
+		return AffixCatalog.MaterialName(AffixCatalog.KindOf(gi), r.t, I18n.Zh);
 	}
 
 	// GetDescriptionToDisplayOnInventoryScreen has no native callers (CallerCount 0); the panels read Description.
@@ -279,12 +451,43 @@ internal static class AffixPatches
 		private static void Postfix(GearItem __instance, ref string __result)
 		{
 			ItemRoll r = AffixStore.Get(__instance);
-			if (r == null || r.a.Count == 0)
+			if (r == null || (r.a.Count == 0 && !r.Top))
 			{
 				return;
 			}
-			StringBuilder sb = new StringBuilder(__result);
+			StringBuilder sb = new StringBuilder();
+			int mode = Settings.Instance.descMode;
+			if (r.Top && mode != 0 && r.d is int d && d >= 0 && d < Lore.Texts.Length)
+			{
+				string name = __instance.DisplayName;
+				string prefix = string.IsNullOrEmpty(r.m) ? null : Material(__instance, r) + " ";
+				if (prefix != null && name.StartsWith(prefix))
+				{
+					name = name.Substring(prefix.Length);
+				}
+				if (mode == 2)
+				{
+					sb.Append(__result).Append("\n\n");
+				}
+				sb.Append(Lore.Get(d, name));
+			}
+			else
+			{
+				sb.Append(__result);
+			}
 			sb.Append("\n");
+			// Anomalies come before affixes, so a description too long for the panel loses affix lines first.
+			if (r.Top)
+			{
+				sb.Append("\n").Append(I18n.T("不会磨损，不会损坏，无法拆解", "Never wears out, never breaks, cannot be harvested"));
+				foreach (string id in r.x ?? new System.Collections.Generic.List<string>())
+				{
+					if (Anomalies.TryGetText(id, out string anomaly, out string text))
+					{
+						sb.Append(I18n.T("\n[异象] ", "\n[Anomaly] ")).Append(anomaly).Append(I18n.T("：", ": ")).Append(text);
+					}
+				}
+			}
 			foreach (string id in r.a.Keys)
 			{
 				string line = AffixApplier.Describe(__instance, id, r.Get(id));

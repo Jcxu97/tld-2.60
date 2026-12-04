@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Il2Cpp;
+using RarityRework.Utilities;
 using UnityEngine;
 
 namespace RarityRework.Affixes;
@@ -27,19 +28,19 @@ internal static class AffixApplier
 
 	// Unit and field per affix for the description line. Affixes that are pure rate multipliers
 	// (wear, sway, harvest time and so on) have no useful absolute number and show the percent only.
-	private static readonly Dictionary<string, (string field, string unit, bool fraction)> Shown = new Dictionary<string, (string, string, bool)>
+	private static readonly Dictionary<string, (string field, string unit, string unitEn, bool fraction)> Shown = new Dictionary<string, (string, string, string, bool)>
 	{
-		["warmth"] = ("warmth", "°C", false),
-		["wetwarmth"] = ("wetwarmth", "°C", false),
-		["windproof"] = ("windproof", "°C", false),
-		["waterproof"] = ("waterproof", "%", true),
-		["tough"] = ("tough", "%", true),
-		["dry"] = ("dry", "%/小时", false),
-		["sprint"] = ("sprint", "%", true),
-		["bowdamage"] = ("bowdamage", " 倍", false),
-		["quickuse"] = ("use", " 秒", false),
-		["heal"] = ("heal", "%", true),
-		["heat"] = ("heat0", "°C", false)
+		["warmth"] = ("warmth", "°C", "°C", false),
+		["wetwarmth"] = ("wetwarmth", "°C", "°C", false),
+		["windproof"] = ("windproof", "°C", "°C", false),
+		["waterproof"] = ("waterproof", "%", "%", true),
+		["tough"] = ("tough", "%", "%", true),
+		["dry"] = ("dry", "%/小时", "%/h", false),
+		["sprint"] = ("sprint", "%", "%", true),
+		["bowdamage"] = ("bowdamage", " 倍", "x", false),
+		["quickuse"] = ("use", " 秒", " s", false),
+		["heal"] = ("heal", "%", "%", true),
+		["heat"] = ("heat0", "°C", "°C", false)
 	};
 
 	// With a known base value the line shows before and after, for example "温暖加成 1°C → 1.2°C（+20%）".
@@ -50,28 +51,29 @@ internal static class AffixApplier
 		{
 			return null;
 		}
+		bool zh = I18n.Zh;
 		if (def.Points)
 		{
-			return $"{def.Name} 提高 {v:0.#} 个百分点";
+			return zh ? $"{def.Name} 提高 {v:0.#} 个百分点" : $"{def.En} +{v:0.#} percentage points";
 		}
 		if (id == "damage" && gi.m_GunItem.m_GunType != GunType.Shotgun)
 		{
 			float damage = gi.m_GunItem.m_DamageHP;
-			return $"基础伤害 {damage:0.#} → {damage * (1f + v):0.#}（+{v * 100f:0}%）";
+			return zh ? $"基础伤害 {damage:0.#} → {damage * (1f + v):0.#}（+{v * 100f:0}%）" : $"Base damage {damage:0.#} → {damage * (1f + v):0.#} (+{v * 100f:0}%)";
 		}
 		if (id == "craft")
 		{
 			string action = gi.m_ToolsItem.m_ToolType switch
 			{
-				ToolsItem.ToolType.CraftOnly => "制造时间",
-				ToolsItem.ToolType.RepairOnly => "修理时间",
-				_ => def.Name
+				ToolsItem.ToolType.CraftOnly => I18n.T("制造时间", "Crafting time"),
+				ToolsItem.ToolType.RepairOnly => I18n.T("修理时间", "Repair time"),
+				_ => def.Label
 			};
-			return $"{action} 减少 {v * 100f:0}%";
+			return zh ? $"{action} 减少 {v * 100f:0}%" : $"{action} -{v * 100f:0}%";
 		}
 		if (!Shown.TryGetValue(id, out var shown) || !baseValues.TryGetValue(gi.name + "|" + shown.field, out float b) || b == 0f)
 		{
-			return $"{def.Name} {(def.Lower ? "减少" : "提高")} {v * 100f:0}%";
+			return zh ? $"{def.Name} {(def.Lower ? "减少" : "提高")} {v * 100f:0}%" : $"{def.En} {(def.Lower ? "-" : "+")}{v * 100f:0}%";
 		}
 		float after = b * (def.Lower ? 1f - v : 1f + v);
 		if (id == "waterproof")
@@ -80,7 +82,9 @@ internal static class AffixApplier
 		}
 		// Fields stored as 0..1 are shown as percent like the vanilla clothing panel.
 		float scale = shown.fraction && Mathf.Abs(b) <= 1f ? 100f : 1f;
-		return $"{def.Name} {b * scale:0.#}{shown.unit} → {after * scale:0.#}{shown.unit}（{(def.Lower ? "-" : "+")}{v * 100f:0}%）";
+		string unit = zh ? shown.unit : shown.unitEn;
+		string change = $"{(def.Lower ? "-" : "+")}{v * 100f:0}%";
+		return zh ? $"{def.Name} {b * scale:0.#}{unit} → {after * scale:0.#}{unit}（{change}）" : $"{def.En} {b * scale:0.#}{unit} → {after * scale:0.#}{unit} ({change})";
 	}
 
 	private static float Up(GearItem gi, ItemRoll r, string id, string field, float current)
@@ -134,6 +138,12 @@ internal static class AffixApplier
 			b.m_SwayValueZeroFatigue = Down(gi, r, "steady", "sway0", b.m_SwayValueZeroFatigue);
 			b.m_SwayValueMaxFatigue = Down(gi, r, "steady", "swaymax", b.m_SwayValueMaxFatigue);
 			b.m_SwayIncreasePerSecond = Down(gi, r, "steady", "swayinc", b.m_SwayIncreasePerSecond);
+			if (r.Has("steadydraw"))
+			{
+				b.m_SwayValueZeroFatigue = 0f;
+				b.m_SwayValueMaxFatigue = 0f;
+				b.m_SwayIncreasePerSecond = 0f;
+			}
 		}
 		StruggleBonus s = gi.m_StruggleBonus;
 		if (s != null)
@@ -144,12 +154,14 @@ internal static class AffixApplier
 		ToolsItem t = gi.m_ToolsItem;
 		if (t != null)
 		{
-			t.m_CraftingAndRepairTimeModifier = Down(gi, r, "craft", "craft", t.m_CraftingAndRepairTimeModifier);
+			float craft = Down(gi, r, "craft", "craft", t.m_CraftingAndRepairTimeModifier);
+			t.m_CraftingAndRepairTimeModifier = r.Has("artisan") ? Base(gi, "craft", craft) * 0.01f : craft;
 		}
 		BreakDownItem bd = gi.m_BreakDownItem;
 		if (bd != null)
 		{
-			bd.m_BreakDownTimeModifier = Down(gi, r, "breakdown", "breakdown", bd.m_BreakDownTimeModifier);
+			float breakdown = Down(gi, r, "breakdown", "breakdown", bd.m_BreakDownTimeModifier);
+			bd.m_BreakDownTimeModifier = r.Has("smash") ? Base(gi, "breakdown", breakdown) * 0.01f : breakdown;
 		}
 		FireStarterItem f = gi.m_FireStarterItem;
 		float fireChance = r.Get("firechance");
@@ -182,6 +194,12 @@ internal static class AffixApplier
 					hs.m_FuelUsedPerHour = BaseVolume(gi, i, hs.m_FuelUsedPerHour) * (1f - fuel);
 				}
 			}
+			HeatSource heat = h.m_HeatSource;
+			if (heat != null && r.Has("warmfield"))
+			{
+				heat.m_MaxTempIncreaseInnerRadius = Base(gi, "inner", heat.m_MaxTempIncreaseInnerRadius) * 3f;
+				heat.m_MaxTempIncreaseOuterRadius = Base(gi, "outer", heat.m_MaxTempIncreaseOuterRadius) * 3f;
+			}
 		}
 		// Pills made as food (FirstAid category) use quickuse for their eating time.
 		FoodItem food = gi.m_FoodItem;
@@ -195,6 +213,12 @@ internal static class AffixApplier
 		{
 			aid.m_HPIncrease = Up(gi, r, "heal", "heal", aid.m_HPIncrease);
 			aid.m_TimeToUseSeconds = Down(gi, r, "quickuse", "use", aid.m_TimeToUseSeconds);
+		}
+		if (r.Top)
+		{
+			gi.SetNormalizedHP(1f, true);
+			gi.m_WornOut = false;
+			Patches.AnomalyPatches.Ensure(gi, r);
 		}
 		Tint(gi, r);
 	}

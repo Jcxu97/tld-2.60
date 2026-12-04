@@ -124,5 +124,100 @@
     "Italian": "Mitico",
     "Polish": "Mityczny",
     "Ukrainian": ""
+  },
+  "GAMEPLAY_RarityUnknown": {
+    "English": "???",
+    "Simplified Chinese": "？？？",
+    "Traditional Chinese": "？？？"
+  },
+  "GAMEPLAY_RarityUnidentified": {
+    "English": "Unidentified",
+    "Simplified Chinese": "未鉴定",
+    "Traditional Chinese": "未鑑定"
+  },
+  "RR_RandomAffixes": {
+    "English": "Random affixes",
+    "Simplified Chinese": "随机词条模式",
+    "Traditional Chinese": "隨機詞條模式"
+  },
+  "RR_RandomAffixesDesc": {
+    "English": "On: each piece of clothing, weapon and tool rolls its own tier, material and affixes. Off: tiers come from the fixed table. After you change this in game, load the save again. Rolled affixes are kept.",
+    "Simplified Chinese": "开启后衣物、武器和工具逐件随机档位、材质和词条；关闭时按固定分档表显示。游戏内切换后需重新读档才完全生效，已掷出的词条不会丢失",
+    "Traditional Chinese": "开启后衣物、武器和工具逐件随机档位、材质和词条；关闭时按固定分档表显示。游戏内切换后需重新读档才完全生效，已掷出的词条不会丢失"
+  },
+  "RR_TierChances": {
+    "English": "Random tier chances",
+    "Simplified Chinese": "随机档位概率",
+    "Traditional Chinese": "隨機檔位機率"
+  },
+  "RR_WeightFirstDesc": {
+    "English": "Weight of this tier for new rolls. Set it to 0 to turn the tier off. The seven tiers share by ratio, so the total does not have to be 100. Items already rolled do not change.",
+    "Simplified Chinese": "新掷出的物品落到这一档的权重。拉到 0 就不出这一档，七档按比例分摊，加起来不用等于 100。已经掷过的物品不变",
+    "Traditional Chinese": "新掷出的物品落到这一档的权重。拉到 0 就不出这一档，七档按比例分摊，加起来不用等于 100。已经掷过的物品不变"
+  },
+  "RR_WeightDesc": {
+    "English": "Same as above. Set it to 0 to turn the tier off.",
+    "Simplified Chinese": "同上，拉到 0 就不出这一档",
+    "Traditional Chinese": "同上，拉到 0 就不出这一档"
+  },
+  "RR_WeightRareDesc": {
+    "English": "Same as above. Set it to 0 to turn the tier off. Items that are Epic or higher in the base table always roll Rare or better.",
+    "Simplified Chinese": "同上，拉到 0 就不出这一档。原本就是史诗以上的物品最低给精良，这条不受影响",
+    "Traditional Chinese": "同上，拉到 0 就不出这一档。原本就是史诗以上的物品最低给精良，这条不受影响"
+  },
+  "RR_WeightUnknownDesc": {
+    "English": "Same as above. Set it to 0 to turn the tier off. The default 0.1 is about 1 in 1000.",
+    "Simplified Chinese": "同上，拉到 0 就不出这一档。默认 0.1，约千分之一",
+    "Traditional Chinese": "同上，拉到 0 就不出这一档。默认 0.1，约千分之一"
+  },
+  "RR_DescMode": {
+    "English": "??? item description",
+    "Simplified Chinese": "？？？ 物品描述",
+    "Traditional Chinese": "？？？ 物品描述"
+  },
+  "RR_DescModeDesc": {
+    "English": "??? items show a random mythic text. It can replace the vanilla description or come after it.",
+    "Simplified Chinese": "？？？ 物品显示一段随机的神话描述，替换原版描述或接在原版描述后面",
+    "Traditional Chinese": "？？？ 物品显示一段随机的神话描述，替换原版描述或接在原版描述后面"
+  },
+  "RR_DescOff": {
+    "English": "Off",
+    "Simplified Chinese": "关闭",
+    "Traditional Chinese": "關閉"
+  },
+  "RR_DescReplace": {
+    "English": "Replace vanilla text",
+    "Simplified Chinese": "替换原版描述",
+    "Traditional Chinese": "替換原版描述"
+  },
+  "RR_DescAppend": {
+    "English": "After vanilla text",
+    "Simplified Chinese": "接在原版描述后面",
+    "Traditional Chinese": "接在原版描述後面"
+  },
+  "RR_CustomColours": {
+    "English": "Custom colors",
+    "Simplified Chinese": "自定义颜色",
+    "Traditional Chinese": "自訂顏色"
+  },
+  "RR_CustomColoursDesc": {
+    "English": "Set your own color for each tier.",
+    "Simplified Chinese": "开启后可以自定义每个档位的颜色",
+    "Traditional Chinese": "開啟後可以自訂每個檔位的顏色"
+  },
+  "RR_Red": {
+    "English": "Red",
+    "Simplified Chinese": "红色",
+    "Traditional Chinese": "紅色"
+  },
+  "RR_Green": {
+    "English": "Green",
+    "Simplified Chinese": "绿色",
+    "Traditional Chinese": "綠色"
+  },
+  "RR_Blue": {
+    "English": "Blue",
+    "Simplified Chinese": "蓝色",
+    "Traditional Chinese": "藍色"
   }
 }
