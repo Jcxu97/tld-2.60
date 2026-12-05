@@ -58,6 +58,8 @@ internal static class AnomalyPatches
 
 	private static readonly Dictionary<IntPtr, float> lastDose = new Dictionary<IntPtr, float>();
 
+	private static readonly Dictionary<IntPtr, float> quiverArrows = new Dictionary<IntPtr, float>();
+
 	private static IntPtr ripostedAi;
 
 	private static readonly System.Random rng = new System.Random();
@@ -115,8 +117,11 @@ internal static class AnomalyPatches
 				Patch(typeof(GunItem), "RemoveNextFromClip", null, nameof(VoidClipPrefix), nameof(VoidClipPostfix));
 				break;
 			case "homing":
+				Patch(typeof(ArrowItem), "Fire", null, null, nameof(ArrowFired));
+				break;
 			case "quiver":
 				Patch(typeof(ArrowItem), "Fire", null, null, nameof(ArrowFired));
+				Patch(typeof(ArrowItem), "LateUpdate", null, null, nameof(QuiverLateUpdate));
 				break;
 			case "execute":
 				Patch(typeof(BaseAi), "ApplyDamage", new[] { typeof(float), typeof(float), typeof(DamageSource), typeof(string) }, nameof(ExecutePrefix), null);
@@ -449,7 +454,26 @@ internal static class AnomalyPatches
 		if (r.Has("quiver") && arrow != null)
 		{
 			GameManager.GetPlayerManagerComponent().InstantiateItemInPlayerInventory(arrow.name.Replace("(Clone)", "").Trim(), 1, 1f, PlayerManager.InventoryInstantiateFlags.None);
+			quiverArrows[__instance.Pointer] = Time.time;
 		}
+	}
+
+	// The inventory already got a fresh arrow, so the shot one must vanish once it stops, or it can be picked up again.
+	private static void QuiverLateUpdate(ArrowItem __instance)
+	{
+		if (quiverArrows.Count == 0 || !quiverArrows.TryGetValue(__instance.Pointer, out float firedAt))
+		{
+			return;
+		}
+		float age = Time.time - firedAt;
+		bool landed = __instance.m_ContactCount > 0 && !__instance.InFlight(false);
+		if (age < 0.2f || (!landed && age < 20f))
+		{
+			return;
+		}
+		quiverArrows.Remove(__instance.Pointer);
+		ArrowManager.m_ArrowItems?.Remove(__instance);
+		UnityEngine.Object.Destroy(__instance.gameObject);
 	}
 
 	private static bool VoidClipPrefix(GunItem __instance)
