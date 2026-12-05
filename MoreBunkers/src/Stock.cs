@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Il2Cpp;
+using Il2CppTLD.Placement;
 using MelonLoader;
 using UnityEngine;
 
@@ -740,10 +741,48 @@ internal static class Stock
             saved = true;
         }
         root.transform.SetPositionAndRotation(rootPos, rot);
+        var clash = ClashingPlaceables(root);
         root.transform.SetParent(_root.transform, true);
+        FixClashes(clash, key, p.F);
         Physics.SyncTransforms();
         ModMain.Log?.Msg($"[MoreBunkers] {key} {p.F} at {rootPos} yaw {rot.eulerAngles.y:F0}");
         return root;
+    }
+
+    // 游戏进场景时会按上次的场景存档先摆一份同编号的家具。我们这件一登记(PlaceableManager.Add),
+    // 游戏删掉那份,却把我们这件记成"在玩家身上";出地堡存全局数据时它被当随身物品存下,到户外读档就进了背包。
+    // 激活前先看编号是不是已经登记成"在场景里"
+    private static List<Placeable> ClashingPlaceables(GameObject root)
+    {
+        var list = new List<Placeable>();
+        foreach (var pl in root.GetComponentsInChildren<Placeable>(true))
+        {
+            if (pl == null) continue;
+            try
+            {
+                string g = ObjectGuid.MaybeGetGuidFromGameObject(pl.gameObject);
+                if (string.IsNullOrEmpty(g)) continue;
+                pl.m_Guid = g;
+                if (PlaceableManager.GetPlacementState(pl) == PlacementState.Active) list.Add(pl);
+            }
+            catch (Exception ex) { ModMain.Log?.Warning($"[MoreBunkers] placeable check {ex.Message}"); }
+        }
+        return list;
+    }
+
+    // 激活后被记成"在玩家身上"的改回"在场景里"。本来就在玩家背包里的不会进上面的列表,不碰
+    private static void FixClashes(List<Placeable> clash, string key, string name)
+    {
+        foreach (var pl in clash)
+        {
+            try
+            {
+                if (pl == null || PlaceableManager.GetPlacementState(pl) != PlacementState.OnPlayer) continue;
+                PlaceableManager.ReturnFromPlayer(pl);
+                ModMain.Log?.Msg($"[MoreBunkers] {key} {name}: replaced the game's copy, kept it in the scene ({PlaceableManager.GetPlacementState(pl)})");
+            }
+            catch (Exception ex) { ModMain.Log?.Warning($"[MoreBunkers] placeable fix {ex.Message}"); }
+        }
     }
 
     // 从设计位置往背后推到贴墙;被墙上的立柱、管子挡住就沿墙左右挪一点再试
