@@ -279,6 +279,11 @@ internal static class AffixPatches
 			{
 				float speed = 1f / factor;
 				GunItem gun = gear.m_GunItem;
+				// The revolver drops its spent casings on a real-time step too. A faster start skips it and the casings vanish.
+				if (gun != null && gun.m_SpentCasingsInClip > 0)
+				{
+					return;
+				}
 				if (gun != null && gun.RoundsToReloadPerClip == 1 && gun.m_ClipSize > 1)
 				{
 					speed = Math.Min(speed, SingleRoundSpeedCap);

@@ -186,6 +186,8 @@ internal static class AnomalyPatches
 			case "hermit":
 				Patch(typeof(BaseAi), "CanSeeTarget", null, nameof(HermitSeePrefix), null);
 				Patch(typeof(BaseAi), "ScanForSmells", null, nameof(HermitSmellPrefix), null);
+				Patch(typeof(BaseAi), "ScanForNewTarget", null, nameof(HermitSmellPrefix), null);
+				Patch(typeof(BaseAi), "ProcessFootstepAudioEvent", null, nameof(HermitSmellPrefix), null);
 				Patch(typeof(ArrowItem), "Fire", null, null, nameof(ArrowFired));
 				break;
 			case "ironskin":
@@ -804,6 +806,7 @@ internal static class AnomalyPatches
 		return false;
 	}
 
+	// Also skips new-target scans and footstep hearing, which find the player without CanSeeTarget.
 	private static bool HermitSmellPrefix()
 	{
 		return !Hidden;
