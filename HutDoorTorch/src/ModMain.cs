@@ -3,7 +3,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(HutDoorTorch.ModMain), "HutDoorTorch", "1.0.0", "user")]
+[assembly: MelonInfo(typeof(HutDoorTorch.ModMain), "HutDoorTorch", "1.0.1", "user")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonAdditionalDependencies("ModSettings", "ModData")]
 

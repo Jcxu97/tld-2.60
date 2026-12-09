@@ -4189,6 +4189,11 @@ internal static class Patch_ExchangeItem_IsFullyExchanged
             __instance.m_ExchangedAmount       = __instance.m_Amount;
             __instance.m_ExchangedWeight       = __instance.m_Weight;
             __instance.m_ExchangedLiquidVolume = __instance.m_LiquidVolume;
+#if !EP5_EDITION
+            __instance.m_ExchangedCalories     = __instance.m_Calories;
+            // 2.61 交易单新加按燃烧小时/天数计的条目;第五章的 ExchangeItem 没有这两组字段
+            __instance.m_ExchangedBurnAmount   = __instance.m_BurnAmount;
+#endif
         }
         catch { }
     }

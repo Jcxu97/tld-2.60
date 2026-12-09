@@ -7,9 +7,9 @@ LOCAL = r'C:\Users\82077\Desktop\TLD\零散MODS\我们修好的mod_单独版_适
 TOP = os.path.basename(LOCAL)
 NO_WINDOW = 0x08000000
 FLAG = os.path.join(HERE, '..', '..', '_work', 'release', 'solo_upload.done')
-Q_ROOT = ('0a583d04bfed47cd9c7ce2235c20e7d5', 'TLD V2.60 Hack')
+Q_ROOT = ('0a583d04bfed47cd9c7ce2235c20e7d5', 'TLD V2.61 Hack')
 Q_SUB = ('2a0f0b00d603426985a5f93326c2166d', '3_功能mods 选装')
-B_SUB = '/TLD HACK V2.60/3_功能mods 选装'
+B_SUB = '/TLD HACK V2.61/3_功能mods 选装'
 
 
 def bh(head, code, timeout=180):

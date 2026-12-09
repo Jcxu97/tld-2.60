@@ -274,7 +274,7 @@ internal static class Patch_InstantiateByRef
     private static void Postfix(GearItem __result, GearDef __state) { if (__state != null) Gear.Convert(__result, __state); }
 }
 
-[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(string), typeof(string), typeof(Transform), typeof(bool), typeof(bool) })]
+[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(string), typeof(string), typeof(Transform), typeof(bool), typeof(Il2CppSystem.Action<GearItem>) })]
 internal static class Patch_DeserializeByName
 {
     private static void Prefix(ref string prefabName, out GearDef __state)
@@ -285,7 +285,7 @@ internal static class Patch_DeserializeByName
     private static void Postfix(GearItem __result, GearDef __state) { if (__state != null) Gear.Convert(__result, __state); }
 }
 
-[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(string), typeof(GearItemSaveDataProxy), typeof(Transform), typeof(bool), typeof(bool) })]
+[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(string), typeof(GearItemSaveDataProxy), typeof(Transform), typeof(bool), typeof(Il2CppSystem.Action<GearItem>) })]
 internal static class Patch_DeserializeByNameProxy
 {
     private static void Prefix(ref string prefabName, out GearDef __state)
@@ -296,7 +296,7 @@ internal static class Patch_DeserializeByNameProxy
     private static void Postfix(GearItem __result, GearDef __state) { if (__state != null) Gear.Convert(__result, __state); }
 }
 
-[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(AssetReference), typeof(string), typeof(Transform), typeof(bool), typeof(bool) })]
+[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(AssetReference), typeof(string), typeof(Transform), typeof(bool), typeof(Il2CppSystem.Action<GearItem>) })]
 internal static class Patch_DeserializeByRef
 {
     private static void Prefix(ref AssetReference assetReference, out GearDef __state)
@@ -308,7 +308,7 @@ internal static class Patch_DeserializeByRef
     private static void Postfix(GearItem __result, GearDef __state) { if (__state != null) Gear.Convert(__result, __state); }
 }
 
-[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(AssetReference), typeof(GearItemSaveDataProxy), typeof(Transform), typeof(bool), typeof(bool) })]
+[HarmonyPatch(typeof(GearItem), nameof(GearItem.InstantiateAndDeserializeGearItem), new Type[] { typeof(AssetReference), typeof(GearItemSaveDataProxy), typeof(Transform), typeof(bool), typeof(Il2CppSystem.Action<GearItem>) })]
 internal static class Patch_DeserializeByRefProxy
 {
     private static void Prefix(ref AssetReference assetReference, out GearDef __state)

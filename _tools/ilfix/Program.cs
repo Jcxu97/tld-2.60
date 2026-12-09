@@ -23,6 +23,13 @@ internal static class Program
         ["System.Void Il2Cpp.ObjectAnim::Start()"] = nameof(TldFixCalls.ObjectAnimStart),
     };
 
+    // (mod 文件名, 方法名, 旧字符串, 新字符串):界面路径改名时只换这一处字面量
+    // 2.61 按键设置页 GameObject/LeftSide/Button_Rebinding 改成了 GameObject/Left/Button_Rebinding
+    private static readonly (string mod, string method, string from, string to)[] Literals =
+    {
+        ("ModSettings", "MakeKeyEntryPrefab", "LeftSide", "Left"),
+    };
+
     private static int Main(string[] args)
     {
         string outDir = args[0];
@@ -40,6 +47,8 @@ internal static class Program
             // 已经修过的 dll 再跑一次时,旧克隆要换掉,不然同名类型重复,MelonLoader 加载失败
             var old = module.TopLevelTypes.Where(t => t.FullName == helperType.FullName).ToHashSet();
             var sites = new List<(CilInstruction ins, string target)>();
+            string modName = Path.GetFileNameWithoutExtension(path);
+            int lits = 0;
             foreach (TypeDefinition type in module.GetAllTypes())
             {
                 if (old.Contains(type)) continue;
@@ -48,7 +57,12 @@ internal static class Program
                     if (method.CilMethodBody == null) continue;
                     foreach (CilInstruction ins in method.CilMethodBody.Instructions)
                     {
-                        if (ins.Operand is IMethodDescriptor md && Redirects.TryGetValue(md.FullName, out string target))
+                        if (ins.OpCode == CilOpCodes.Ldstr && ins.Operand is string str)
+                        {
+                            foreach (var l in Literals)
+                                if (l.mod == modName && l.method == method.Name && l.from == str) { ins.Operand = l.to; lits++; }
+                        }
+                        else if (ins.Operand is IMethodDescriptor md && Redirects.TryGetValue(md.FullName, out string target))
                             sites.Add((ins, target));
                         else if (ins.Operand is MethodDefinition od && od.DeclaringType != null && old.Contains(od.DeclaringType))
                             sites.Add((ins, od.Name));
@@ -58,7 +72,8 @@ internal static class Program
             foreach (TypeDefinition t in old) module.TopLevelTypes.Remove(t);
             if (sites.Count == 0)
             {
-                Console.WriteLine($"{Path.GetFileName(path)}: nothing to fix");
+                if (lits > 0) module.Write(Path.Combine(outDir, Path.GetFileName(path)));
+                Console.WriteLine($"{Path.GetFileName(path)}: {(lits > 0 ? $"{lits} literal(s)" : "nothing to fix")}");
                 continue;
             }
 
