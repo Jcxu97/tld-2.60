@@ -1,5 +1,5 @@
 # HANDOFF — tld-2.61
-> Last updated: 2026-12-09 13:15
+> Last updated: 2026-12-09 13:45
 
 ## 当前目标
 
@@ -12,11 +12,12 @@
 - 20 件新物品只登记在 `tld_dlc/IronRoad/DLC02.json`,要有铁路 DLC 才刷得出来。12:15 进游戏用 TldDevQuit 的 prefab 命令核过,有 DLC 时 20 件全部取得到;主菜单按钮正常,日志 0 个异常。视频补了这句并换了线上视频、标题和字幕,资料库 00 01 10 补了说明。
 - 13.2 的 TldHacks、ModSettings、HutDoorTorch 和 staging 里的 ItemScanner 1.0.5、MoreBunkers 1.5.1 已部署进游戏 Mods,换下来的在 `D:\GameWork\tld\mods_backup_20261209\*.pre132`。
 - 网盘、资料库、腾讯文档、N 网 162 和 164、B站 BV1xsCaztEFn 都已发。
-- 有人报 RarityRework 在 2.61 失效。用户要求只查代码不进游戏:它的 85 个挂点在新旧程序集里调用数全一致，没找到坏点。补了 2.61 的 20 件新物品档位，出 1.3.3(9e9e316),已放进游戏 Mods 和 staging 的 sb_full、ultimate,未发版。V13.2 网盘包里还是 1.2.2。
+- 有人报 RarityRework 在 2.61 失效。用户要求只查代码不进游戏:它的 85 个挂点在新旧程序集里调用数全一致，没找到坏点。补了 2.61 的 20 件新物品档位，出 1.3.3(9e9e316),已放进游戏 Mods 和 staging 的 sb_full、ultimate。13:37 发了 N 网 176(描述源码链接已换 9e9e316),资料库 00 和 07 已同步到 astrbot。V13.2 网盘包里还是 1.2.2。
+- 桌面 `TLD\一键安装` 的 bat 改成一次性:跑完(成功或失败)删掉自己、旁边的 7zr.exe 和空文件夹;游戏目录按 Steam 的 appmanifest_305620 找，终极版分卷按路径里的 v13.x 取最新，不再问。改前的备份在 `D:\GameWork\tld\installer_backup`。
 
 ## 下一步
 
-- RarityRework 1.3.3 待用户定:发 N 网 176 和资料库，要不要重打 V13.2 完整版和终极版。
+- 下次打 V13.x 包时完整版和终极版会带上 staging 里的 RarityRework 1.3.3;要不要现在重打等用户定。
 - 进存档实测钓鱼小屋门和 Mod Settings 按键条目。
 - 腌肉盒闪退、物品生成器家具装饰页签选不中:等用户给复现信息。
 
