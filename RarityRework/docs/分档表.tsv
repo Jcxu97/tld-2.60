@@ -162,6 +162,8 @@ GEAR_RabbitSkinMittens	兔皮连指手套	史诗	衣物	原版	Lv4
 GEAR_RabbitskinHat	兔皮帽	史诗	衣物	原版	Lv5
 GEAR_RifleScabbardA	安全主管的步枪套	史诗	衣物	原版	Lv5
 GEAR_SatchelM	C-巡游者背包(自改)	史诗	衣物	mod Camp	
+GEAR_SockClimbingVintage	老旧登山袜	史诗	衣物	原版	
+GEAR_WhalersCoat	捕鲸人的大衣	史诗	衣物	原版	
 GEAR_WolfScarf	狼皮围巾(自改)	史诗	衣物	mod Wolf	
 GEAR_WolfSkinHat	狼皮帽	史诗	衣物	原版	Lv5
 GEAR_BookArchery	紧盯目标	史诗	装饰	原版	Lv4
@@ -220,8 +222,11 @@ GEAR_AntibioticPillBottle	抗生素瓶	精良	医疗	原版
 GEAR_BirchbarkTeaJam	桦树皮茶(果酱)	精良	医疗	mod Stalker	
 GEAR_BirchbarkTeaSugar	桦树皮茶(糖)	精良	医疗	mod Stalker	
 GEAR_BottleAntibiotics	抗生素	精良	医疗	原版	Lv3
+GEAR_BottleAntibiotics_Vintage	老旧抗生素	精良	医疗	原版	
 GEAR_BottleHydrogenPeroxide	消毒剂	精良	医疗	原版	Lv2
+GEAR_BottleHydrogenPeroxide_Vintage	老旧消毒剂	精良	医疗	原版	
 GEAR_BottlePainKillers	止痛药	精良	医疗	原版	Lv3
+GEAR_BottlePainKillers_Vintage	发烧克星止痛药	精良	医疗	原版	
 GEAR_BottleVitaminC	维生素C	精良	医疗	原版	Lv3
 GEAR_HeatPad	热敷包	精良	医疗	原版	Lv3
 GEAR_PainkillerIbuprofen	布洛芬	精良	医疗	mod Stalker	
@@ -289,6 +294,7 @@ GEAR_ARC_nailbox	一盒钉子	精良	材料	mod Arch
 GEAR_Accelerant	助燃剂	精良	材料	原版	Lv3
 GEAR_AccelerantGunpowder	火药引火剂	精良	材料	原版	
 GEAR_AccelerantKerosene	煤油引火剂	精良	材料	原版	Lv3
+GEAR_Accelerant_Vintage	老旧助燃剂	精良	材料	原版	
 GEAR_AcornBrandyBarrelReady	橡子白兰地酒桶(成品)	精良	材料	mod Brew	
 GEAR_ActiveEmberBox	阴燃的灰烬罐	精良	材料	mod FirePk	
 GEAR_BirchBarkBeerBarrelReady	桦树皮啤酒桶(成品)	精良	材料	mod Brew	
@@ -379,6 +385,9 @@ GEAR_SkiBoots	滑雪靴	精良	衣物	原版	Lv5
 GEAR_SkiGloves	滑雪手套	精良	衣物	原版	Lv2
 GEAR_SkiGoggles	滑雪护目镜(自改)	精良	衣物	mod TKG	
 GEAR_Skimask	滑雪面罩	精良	衣物	mod TKG	
+GEAR_SweaterIslanderA	岛民的毛衣 A	精良	衣物	原版	
+GEAR_SweaterIslanderB	岛民的毛衣 B	精良	衣物	原版	
+GEAR_SweaterIslanderC	岛民的毛衣 C	精良	衣物	原版	
 GEAR_TacticalGloves	战术手套	精良	衣物	原版	Lv4
 GEAR_TacticalJacket	战术夹克	精良	衣物	原版	Lv3
 GEAR_WoolWrap	长款羊毛围巾	精良	衣物	原版	Lv2
@@ -387,11 +396,15 @@ GEAR_BookCooking	《荒野厨房》	精良	装饰	原版	Lv3
 GEAR_BookFireStarting	《户外生存！》	精良	装饰	原版	Lv3
 GEAR_BookIceFishing	《冰上钓鱼人》	精良	装饰	原版	Lv3
 GEAR_BookMending	缝纫初级读本	精良	装饰	原版	Lv3
+GEAR_RecipeCardSoupWhale	食谱卡:鲸汤	精良	装饰	原版	
+GEAR_RecipeCardStewWhale	食谱卡:鲸肉炖菜	精良	装饰	原版	
 GEAR_AirlineFoodChick	航空餐(鸡)	精良	食物	原版	Lv3
 GEAR_AirlineFoodVeg	航空餐(素)	精良	食物	原版	Lv3
 GEAR_BeeHarvestedHoney	蜂蜜	精良	食物	mod BF	
 GEAR_BeefJerky	牛肉干	精良	食物	原版	Lv4
+GEAR_BeefJerky_Vintage	农场新鲜牛肉干	精良	食物	原版	
 GEAR_CannedHam	火腿罐头	精良	食物	原版	Lv3
+GEAR_CannedWhaleMeat	鲸肉罐头	精良	食物	原版	
 GEAR_CheesePackage	奶酪棒	精良	食物	mod FoodTKG	
 GEAR_CondensedMilk	炼乳	精良	食物	原版	Lv4
 GEAR_CookedBannockAcorn	橡实薄饼	精良	食物	原版	Lv3
@@ -414,12 +427,14 @@ GEAR_CookedPorridgeJam	燕麦粥(果酱)	精良	食物	mod Stalker
 GEAR_CookedPorridgeSugar	燕麦粥(糖)	精良	食物	mod Stalker	
 GEAR_CookedPtarmiganWhole	烤整只松鸡	精良	食物	原版	
 GEAR_CookedSoapberryPie	肥皂果派	精良	食物	mod Greenery	
+GEAR_CookedSoupWhale	鲸汤	精良	食物	原版	
 GEAR_CookedSpanishOmelette	土豆煎蛋饼	精良	食物	mod BF	
 GEAR_CookedStewMeat	护林员炖菜	精良	食物	原版	Lv3
 GEAR_CookedStewPtarmigan	炖松鸡	精良	食物	原版	Lv3
 GEAR_CookedStewRabbit	煮兔肉	精良	食物	原版	Lv3
 GEAR_CookedStewTrout	炖鳟鱼	精良	食物	原版	Lv3
 GEAR_CookedStewVenison	炖鹿肉	精良	食物	原版	Lv3
+GEAR_CookedStewWhale	鲸肉炖菜	精良	食物	原版	
 GEAR_CuredFish	腌鱼	精良	食物	原版	Lv3
 GEAR_CuredFishBassLarge	大嘴鲈鱼肉干	精良	食物	mod BF	
 GEAR_CuredFishBassSmall	小嘴鲈鱼肉干	精良	食物	mod BF	
@@ -481,11 +496,13 @@ GEAR_UncookedBannockAcorn	橡实薄饼(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedPancakeAcorn	橡实薄煎饼(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedPiePtarmigan	松鸡肉馅饼(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedPieRoseHip	玫瑰果馅饼(未烹饪)	精良	食物	原版	Lv3
+GEAR_UncookedSoupWhale	鲸汤(生)	精良	食物	原版	
 GEAR_UncookedStewMeat	护林员炖菜(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedStewPtarmigan	炖松鸡(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedStewRabbit	煮兔肉(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedStewTrout	炖鳟鱼(未烹饪)	精良	食物	原版	Lv3
 GEAR_UncookedStewVenison	炖鹿肉(未烹饪)	精良	食物	原版	Lv3
+GEAR_UncookedStewWhale	鲸肉炖菜(生)	精良	食物	原版	
 GEAR_BirchbarkTea	桦树皮茶	精良	饮料	原版	Lv4
 GEAR_LichRosehipWineAge2	2阶段陈酿玫瑰果酒	精良	饮料	mod Brew	
 GEAR_ReishiTea	灵芝茶	精良	饮料	原版	Lv1
@@ -710,6 +727,7 @@ GEAR_Blueberries	蓝莓果	优秀	食物	mod Greenery
 GEAR_Bread	薄饼面包	优秀	食物	mod FoodTKG	
 GEAR_BurdockPrepared	加工过的牛蒡	优秀	食物	原版	Lv2
 GEAR_CandyBar	糖棒	优秀	食物	原版	Lv2
+GEAR_CandyBar_Vintage	巧克王巧克力棒	优秀	食物	原版	
 GEAR_CannedBeans	罐装豆类	优秀	食物	原版	Lv1
 GEAR_CannedBeansB	罐装豆类B	优秀	食物	原版	
 GEAR_CannedChili	墨西哥辣味甜面酱罐头	优秀	食物	mod FoodTKG	
@@ -807,6 +825,7 @@ GEAR_Pickles	腌菜	优秀	食物	原版	Lv2
 GEAR_Pineapples	菠萝罐头	优秀	食物	mod Retro	
 GEAR_PineapplesOpened	菠萝罐头(开封)	优秀	食物	mod Retro	
 GEAR_PinnacleCanPeaches	顶峰桃子罐头	优秀	食物	原版	Lv1
+GEAR_PinnacleCanPeaches_Vintage	阳光桃子罐头	优秀	食物	原版	
 GEAR_PotatoCooked	烧熟的土豆	优秀	食物	原版	Lv2
 GEAR_PreparedBlueberries	调制好的蓝莓	优秀	食物	mod Greenery	
 GEAR_PreparedSoapberries	调制好的肥皂果	优秀	食物	mod Greenery	
@@ -959,6 +978,7 @@ GEAR_PillowDZ12	垫子	普通	工具	mod Cushion
 GEAR_PillowDZ13	垫子	普通	工具	mod Cushion	
 GEAR_PillowDZ14	垫子	普通	工具	mod Cushion	
 GEAR_RockCacheA	石头堆	普通	工具	原版	
+GEAR_SprayPaintCan_Vintage	老旧油漆喷罐	普通	工具	原版	
 GEAR_1FirConeFuel	冷杉果(外壳)	普通	材料	mod BF	
 GEAR_4FirCone	冷杉果	普通	材料	mod BF	
 GEAR_BarkTinder	桦树皮	普通	材料	原版	Lv1

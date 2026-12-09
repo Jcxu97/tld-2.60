@@ -5,7 +5,7 @@ using System.Runtime.Versioning;
 using RarityRework;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(Mod), "Rarity Rework", "1.3.2", "Jcxu97", null)]
+[assembly: MelonInfo(typeof(Mod), "Rarity Rework", "1.3.3", "Jcxu97", null)]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonPriority(0)]
 [assembly: MelonIncompatibleAssemblies(new string[] { "ItemRarities", "DisableBreathEffect", "NonPotableToiletWater", "UnlimitedRockCaches", "ContainerTweaks" })]
@@ -14,9 +14,9 @@ using MelonLoader;
 [assembly: AssemblyConfiguration("Release")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Jcxu97. Started from Item Rarities by Deadman, GPL-3.0")]
 [assembly: AssemblyDescription("Shows an item tier that is based on survival value.")]
-[assembly: AssemblyFileVersion("1.3.2.0")]
-[assembly: AssemblyInformationalVersion("1.3.2")]
+[assembly: AssemblyFileVersion("1.3.3.0")]
+[assembly: AssemblyInformationalVersion("1.3.3")]
 [assembly: AssemblyProduct("Rarity Rework")]
 [assembly: AssemblyTitle("RarityRework")]
 [assembly: AssemblyMetadata("RepositoryUrl", "https://github.com/Deaadman/item-rarities")]
-[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyVersion("1.3.3.0")]

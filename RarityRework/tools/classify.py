@@ -13,7 +13,7 @@ OVERRIDES = """
 5: WhaleOilHeater Travois Crampons BearSkinBedRoll MooseHideBag MuklukBoots WolfSkinCape WolfSkinPant WolfskinParka ExpeditionCoat ExpeditionParka SurvivorParka ColdFusionSuit TechnicalBackpack BallisticVest
    Rifle HuntingRifle RifleB RifleC Rifle_Trader Shotgun Revolver44Mag RevolverFancy RevolverGreen RevolverStubNosed FlareGun Bow_Bushcraft Bow_Manufactured CougarClawKnife CougarHideDried
    EmergencyStim MilitaryStim Tent TentBear BearskinLeggings_MOD WolfskinBoots_MOD WolfskinCap_MOD GreyWolfSkinCoat MooseBagPlusScabbard
-4: Hatchet Knife SewingKit Firestriker MagnifyingLens HighQualityTools Flashlight_LongLasting KeroseneLamp_Spelunkers Respirator ImprovisedCrampons BedRoll_Down BoltCutters ToolBelt Vice JeremiahKnife StitchingKit
+4: WhalersCoat SockClimbingVintage Hatchet Knife SewingKit Firestriker MagnifyingLens HighQualityTools Flashlight_LongLasting KeroseneLamp_Spelunkers Respirator ImprovisedCrampons BedRoll_Down BoltCutters ToolBelt Vice JeremiahKnife StitchingKit
    Revolver RevolverB RevolverFlat Bow BowB BowC SurvivalBow SurvivalKnife BearSpear ArrowManufactured BlueFlare FlareGunAmmoSingle RifleAmmoBox RevolverAmmoBox
    ShotgunAmmoBox ShotgunAmmoBoxBirdshot ShotgunAmmoBoxBuckshot ShotgunAmmoBoxSlug WhaleOilCan FuelOrca
    BearHide BearHideDried MooseHide MooseHideDried CaribouHideDried CougarHide CougarClaw WolfPeltDried GreyWolfPeltDried
@@ -22,7 +22,7 @@ OVERRIDES = """
    BookArchery BookRifleFirearm BookRevolverFirearm BookGunsmithing BookRifleFirearmAdvanced
    BackPackForestTalker_A BackPackForestTalker_A01 BackPack_A GunParts BowDrill FlintNSteel WolfScarf MetalLighter SatchelM DeerskinCoat_MOD DeerskinGloves_MOD
    CryptidHeadWear GreyWolfSkinBraces Anabiotics FirstAidKitPainkiller PainkillerMorphineVial LichRosehipWineAge3 MRE
-3: BedRoll BedRoll_Blend Canister CarBattery CookingPot FishingTackleBox Flashlight Flashlight_CrankLamp Flashlight_DIf Hacksaw Hammer HandheldShortwave HatchetImprovised
+3: SweaterIslanderA SweaterIslanderB SweaterIslanderC CannedWhaleMeat UncookedStewWhale CookedStewWhale UncookedSoupWhale CookedSoupWhale RecipeCardStewWhale RecipeCardSoupWhale BeefJerky_Vintage BottleAntibiotics_Vintage BottleHydrogenPeroxide_Vintage BottlePainKillers_Vintage Accelerant_Vintage BedRoll BedRoll_Blend Canister CarBattery CookingPot FishingTackleBox Flashlight Flashlight_CrankLamp Flashlight_DIf Hacksaw Hammer HandheldShortwave HatchetImprovised
    InsulatedFlask InsulatedFlask_A InsulatedFlask_B InsulatedFlask_C InsulatedFlask_D InsulatedFlask_E InsulatedFlask_F InsulatedFlask_G JerrycanRusty KeroseneLampB KnifeImprovised KnifeScrapMetal
    NoiseMaker Prybar RevolverCleaningKit RifleCleaningKit Rope SafeCrackingStethoscope SharpeningStone SimpleTools Skillet Snare SpearFishing Toolbox_Simple WaterPurificationTablets WoodworkingTools
    Arrow ArrowHardened ArrowHead ArrowManufacturedHead ArrowSurvival Bullet FlareA RevolverAmmoSingle RifleAmmoSingle ShotgunAmmoSingle ShotgunAmmoSingleBirdshot ShotgunAmmoSingleBuckshot ShotgunAmmoSingleSlug
@@ -38,7 +38,7 @@ OVERRIDES = """
    Book1011 Book1012 Book1013 Book1014 Book1015 Book1016 MakeshiftBedroll PrisonCoat SkiGoggles Skimask AnalogWatch DigitalWatch
    HoneyJar BeeHarvestedHoney SPAM WhiskyFlask glintweinCup hematogen OrcaFat CarbonFilter HumidKit GardeningTools PainkillerIbuprofen SleepingPills LichRosehipWineAge2
    BirchbarkTeaJam BirchbarkTeaSugar ReishiTeaJam ReishiTeaSugar LichStackWater LichStackFlareRed
-2: Camera CanOpener Compass FishingBaitA FishingLine FishingLureA FishingLureB FishingLureC FishingLureD HookAndLine LampFuelFull PackMatches WoodMatches Torch TipUp TipUp_Flag
+2: CandyBar_Vintage PinnacleCanPeaches_Vintage Camera CanOpener Compass FishingBaitA FishingLine FishingLureA FishingLureB FishingLureC FishingLureD HookAndLine LampFuelFull PackMatches WoodMatches Torch TipUp TipUp_Flag
    ArrowManufacturedShaft ArrowShaft BearSpearBroken BrokenArrowManufactured RevolverAmmoCasing RifleAmmoCasing ShotgunAmmoCasing RifleBroken ScrapLead SpearFishingHead SprayPaintCanGlyphA
    CrowFeather Gut Leather LeatherHide Leather_Shoes PtarmiganCarcass PtarmiganFeathers PtarmiganPelt RabbitCarcass RabbitPelt StagQuarter TimberwolfQuarter WolfCarcass WolfCarcassMoose WolfQuarter
    Bandage HeavyBandage BottleOfWater CaffeineBox BottleCaffeine OldMansBeardHarvested
@@ -55,7 +55,7 @@ OVERRIDES = """
    PineNeedleTea OakFireWood OakFireWoodPile5 MakeshiftBlanket OldBlanket1 OldBlanket2 BeanieCap FarmBoots MedicalFaceMask Candle FatRaw Wax Stopwatch Sundial StrongFishingLine
    BeeHive BirdEggRaw BirdEggBoiled BirdMeatRaw BirdMeatCooked CoalChunk CrushedHalite Halite NestFull1 NestFull2 NestFull3 OrcaBones1 OrcaBones2 Largemouthbass ScrapPile010 CoalPile004
    NaturalBandage SugarA RosehipJam UncookedRosehipJam LichStackCloth Yeast PotatoSack Barrel EmptyPackage
-1: CattailPlant CattailStalk CattailTinder Hook Line RockCacheA BrokenArrow BrokenArrowHardened SprayPaintCan Stone
+1: SprayPaintCan_Vintage CattailPlant CattailStalk CattailTinder Hook Line RockCacheA BrokenArrow BrokenArrowHardened SprayPaintCan Stone
    BaseballCap BasicBoots BasicGloves BasicShoes CottonHoodie CottonScarf CottonShirt CottonSocks ImprovisedHat ImprovisedMittens Jeans LeatherShoes NewsprintBootStuffing PlaidShirt TShirtCM TShirtGBI TShirtSnappy TeeShirt
    BarkTinder BirchSapling Charcoal Cloth Hardwood MapleSapling Newsprint NewsprintInsulation NewsprintRoll OldWoolScarf PaperStack ReclaimedWoodB RecycledCan Softwood Stick Tinder
    Acorn AcornGrounds Broth UncookedBroth Burdock Carrot Potato RoseHip CatTailStalk KetchupChips MeatFat_Spoiled Soda SodaGrape SodaOrange WaterSupplyNotPotable
