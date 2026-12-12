@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Net;
 using System.Reflection;
-using System.Threading.Tasks;
 using HarmonyLib;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(HarmonyCache.Plugin), "HarmonyCache", "1.2.0", "TldHacks")]
+[assembly: MelonInfo(typeof(HarmonyCache.Plugin), "HarmonyCache", "1.2.1", "TldHacks")]
 [assembly: MelonGame]
 [assembly: MelonPriority(-10000)]
 
@@ -59,10 +58,10 @@ public class Plugin : MelonPlugin
             patched++;
         }
 
-        // 4. ModComponent DependencyChecker timeout fix — deferred until assembly loads
+        // 4. Use the bundled ModComponent dependency list once the assembly loads
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
 
-        LoggerInstance.Msg($"HarmonyCache v1.2: {patched} methods patched.");
+        LoggerInstance.Msg($"HarmonyCache v1.2.1: {patched} methods patched.");
     }
 
     // --- GetTypesFromAssembly: per-assembly cache ---
@@ -156,7 +155,7 @@ public class Plugin : MelonPlugin
         return false;
     }
 
-    // --- ModComponent DependencyChecker: 10s timeout to prevent black screen without VPN ---
+    // --- ModComponent DependencyChecker: read the local dependency list ---
     private static bool _modCompPatched;
 
     private static void OnAssemblyLoad(object sender, AssemblyLoadEventArgs args)
@@ -176,7 +175,7 @@ public class Plugin : MelonPlugin
 
             _harmony.Patch(target, prefix: new HarmonyMethod(
                 AccessTools.Method(typeof(Plugin), nameof(Prefix_ReadGlobalDepEntries))));
-            _log?.Msg("[HarmonyCache] ModComponent dep checker patched (10s timeout).");
+            _log?.Msg("[HarmonyCache] ModComponent dep checker uses the bundled list.");
         }
         catch (Exception ex)
         {
@@ -184,42 +183,18 @@ public class Plugin : MelonPlugin
         }
     }
 
-    private static readonly string DepFileUrl =
-        "https://raw.githubusercontent.com/TLD-Mods/ModLists/master/dependency_files/modcomponent.json";
-
     private static bool Prefix_ReadGlobalDepEntries()
     {
         try
         {
-            string text = null;
-            var task = Task.Run(() =>
-            {
-                using var wc = new WebClient();
-                wc.Headers["User-Agent"] = "ModComponent";
-                return wc.DownloadString(DepFileUrl);
-            });
-
-            if (task.Wait(TimeSpan.FromSeconds(10)))
-                text = task.Result;
-            else
-                _log?.Msg("[HarmonyCache] ModComponent dep check timed out (10s), skipping.");
-
-            if (!string.IsNullOrEmpty(text))
-            {
-                var depType = AccessTools.TypeByName("ModComponent.Utils.DependencyChecker");
-                var field = AccessTools.Field(depType, "GlobalDepEntries");
-                if (field != null)
-                {
-                    var jsonConvert = Type.GetType("Newtonsoft.Json.JsonConvert, Newtonsoft.Json");
-                    var deser = jsonConvert?.GetMethod("DeserializeObject",
-                        new[] { typeof(string), typeof(Type) });
-                    if (deser != null)
-                    {
-                        var entries = deser.Invoke(null, new object[] { text, field.FieldType });
-                        field.SetValue(null, entries);
-                    }
-                }
-            }
+            using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("HarmonyCache.modcomponent.json");
+            using var reader = new StreamReader(stream);
+            var depType = AccessTools.TypeByName("ModComponent.Utils.DependencyChecker");
+            var field = AccessTools.Field(depType, "GlobalDepEntries");
+            var jsonConvert = Type.GetType("Newtonsoft.Json.JsonConvert, Newtonsoft.Json");
+            var deserialize = jsonConvert.GetMethod("DeserializeObject", new[] { typeof(string), typeof(Type) });
+            field.SetValue(null, deserialize.Invoke(null, new object[] { reader.ReadToEnd(), field.FieldType }));
+            _log?.Msg("[HarmonyCache] Loaded bundled ModComponent dependencies.");
         }
         catch (Exception ex)
         {

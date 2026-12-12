@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <TldRoot Condition="'$(TldRoot)' == ''">D:\Steam\steamapps\common\TheLongDark</TldRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(TldRoot)\MelonLoader\net6\MelonLoader.dll;$(TldRoot)\MelonLoader\net6\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

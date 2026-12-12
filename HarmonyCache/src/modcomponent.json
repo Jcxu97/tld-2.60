@@ -1,0 +1,55 @@
+[
+	{
+		"Mod":"GearVariation",
+		"RequiresDLC": true,
+		"Requires": ["AHandyToolbox"]
+	},
+	{
+		"Mod":"Indoors_Greenery_DLC",
+		"RequiresDLC": true,
+		"Requires": ["AHandyToolbox"]
+	},
+	{
+		"Mod":"Indoors_Greenery_NoDLC",
+		"RequiresDLC": false,
+		"Requires": ["AHandyToolbox"]
+	},
+	{
+		"Mod":"LeatherWorks",
+		"RequiresDLC": true,
+		"Requires": ["AHandyToolbox"]
+	},
+	{
+		"Mod":"Bountiful_Foraging",
+		"RequiresDLC": true,
+		"Requires": []
+	},
+	{
+		"Mod":"Bountiful_Foraging_NoDLC",
+		"RequiresDLC": false,
+		"Requires": []
+	},
+	{
+		"Mod":"DZ_Bountiful_Foraging",
+		"RequiresDLC": true,
+		"Requires": ["CandleLight"]
+	},
+	{
+		"Mod":"DZ_Bountiful_Foraging_NoDLC",
+		"RequiresDLC": false,
+		"Requires": ["CandleLight"]
+	},
+	{
+		"Mod":"CL_ToolUpgrade",
+		"RequiresDLC": true,
+		"Requires": ["CandleLight"]
+	},
+	{
+		"Mod":"ToolUpgrade",
+		"RequiresDLC": true,
+		"Requires": []
+	}
+
+
+
+]
