@@ -11,17 +11,20 @@ out.mkdir(parents=True, exist_ok=True)
 intro = "当前沙盒版：TldHacks V13.3，适用 Steam Windows x64 版《漫漫长夜》2.61。"
 rarity = "完整版和终极版带 RarityRework 1.3.4。服装拓展给鞋子装卸冰爪、给裤子装卸工具带、给驼鹿皮包装卸刀鞘时，新装备会继承原装备的词条。"
 development = "TheLongDevelopment 是终极版的额外地图和材质模块。V13.3 带 2.55.1 的完整资源，从本地加载，启动时不用更新 Development，也不用代理。"
+ultimate_access = f"两盘公开的终极版目录仅保留 {volumes} 个分卷。一键安装器属于付费内容，获取方式请私聊群主。"
+protection_help = "遇到 Windows 安全中心拦截时，查看「保护历史」里的文件名和检测名，发给群主确认具体是哪一份补丁。"
+hut_door_torch = "HutDoorTorch 钓鱼小屋门和壁挂火把都在同一个模组里。V13.3 终极版已带适配游戏 2.61 的 1.0.1，无需另外更新。"
 upgrade = (
     "下载对应档位的 V13.3，解压一键安装 ZIP，双击 TLD一键安装.bat。"
-    f"终极版还要把 .001 到 .{volumes:03d} 全部放齐。"
+    f"终极版安装 ZIP 需私聊群主获取，再把 .001 到 .{volumes:03d} 全部放齐。"
 )
 steps = (
     "游戏需要先从 Steam 安装。关闭游戏，解压对应的「一键安装.zip」，双击「TLD一键安装.bat」，装完从 Steam 启动。"
     "缺少 .NET 6 x64 时，安装器用包内的微软离线运行库补装；如弹出 Windows 管理员确认，点「是」。已安装就跳过。"
-    "安装器会备份旧模组，保留已有 ModData。下载齐一档后，安装模组和首次启动不用再联网补模组依赖。Windows 安全中心保持开启。DLC 由 Steam 管理。"
+    "安装器会备份旧模组，保留已有 ModData。下载齐一档后，安装模组和首次启动不用再联网补模组依赖。安装器不修改 Windows 安全设置。DLC 由 Steam 管理。"
 )
 ultimate = (
-    f"终极版下载一键安装 ZIP 和全部 {volumes} 个 `.7z` 分卷。"
+    ultimate_access + "拿到一键安装 ZIP 后，"
     "把所有分卷放在同一目录，解压出的安装文件夹也放在这个目录里，然后双击里面的 BAT。不用手动解压分卷。"
 )
 
@@ -47,15 +50,17 @@ def index(doc):
     doc = doc.replace("| 解压要密码 | 01，密码 tld2026 |", "| 解压要密码 | V13.3 沙盒包无密码。老剧情分卷按 03，密码 tld2026。 |", 1)
     doc = doc.replace("| 装完进游戏没菜单 | 08 第一条 |", "| 装完进游戏没菜单 | 08 的「装完进游戏没有菜单」一节。 |", 1)
     doc = re.sub(r"，百度网盘「TLD HACK V2.61」放的是同样的东西（[^）]*）",
-        "。百度网盘「TLD HACK V2.61」用群公告里的原分享。两盘都有 V13.3 三档沙盒包", doc, count=1)
+        "。百度网盘「TLD HACK V2.61」用群公告里的原分享。V13.3 最小包、完整版继续公开，终极版获取方式见 01", doc, count=1)
     doc = doc.replace("V13.2 里的 SCPlusFix++", "V13.3 里的 SCPlusFix++", 1)
     doc = re.sub(r"^\| (名字带 ？？？ .*?) \|.*$", r"| \1 | 见 07 的物品稀有度。V13.3 完整版、终极版和网盘单独版带 RarityRework 1.3.4，最小包不带。 |", doc, count=1, flags=re.M)
     doc = re.sub(r"^\| 包里有几个 mod、终极版比完整版多了啥 \|.*$", "| 包里有哪些 mod、终极版比完整版多了啥 | 见 07 的版本说明和整合模组清单。 |", doc, count=1, flags=re.M)
-    doc = re.sub(r"^\| 终极版在哪下 \|.*$", f"| 终极版在哪下 | 看 01，网盘 2_ 开头的 V13.3 文件夹；{ultimate} |", doc, flags=re.M)
+    doc = re.sub(r"^\| 终极版在哪下 \|.*$", f"| 终极版在哪下、怎么没有一键安装 | {ultimate_access} |", doc, flags=re.M)
     doc = re.sub(r"^7\. 远程安装和定制转私聊。.*$", "7. 安装先给 V13.3 一键安装步骤。只有群友想找人代装时，再让他私聊群主。", doc, flags=re.M)
     lines = (
         f"| Development 提示更新、要挂代理吗 | {development} 旧包请换 V13.3 终极版。 |\n"
         f"| 覆盖旧版、.NET、只用一键安装 | {steps} OLD 目录里的包不用下。 |\n"
+        f"| 一键修复补丁被拦截、要关 Windows 安全中心吗 | {protection_help} |\n"
+        f"| 钓鱼小屋门、壁挂火把要更新吗 | {hut_door_torch} |\n"
         f"| 衣服拆合后词条变了、读档词条变了 | {rarity} 如果只读档也会变，收集装备名及存读档步骤，见 08。 |"
     )
     return doc.replace("| 物品名字带颜色是啥 |", lines + "\n| 物品名字带颜色是啥 |", 1)
@@ -80,7 +85,7 @@ def downloads(doc):
         "|---|---|---|---|\n"
         "| 1_ 最小安装包 | TLD-v13.3_Minimal_一键安装.zip | 最小包 | 解压 ZIP，双击 BAT |\n"
         "| 1_ 完整版 | TLD-v13.3_Full_一键安装.zip | 完整版 | 解压 ZIP，双击 BAT |\n"
-        f"| 2_ 终极版 | TLD-v13.3_Ultimate_一键安装.zip 与 {volumes} 个 .7z 分卷 | 终极版 | 下齐分卷放到同一目录，解压安装 ZIP 后双击 BAT |\n"
+        f"| 2_ 终极版 | {volumes} 个 .7z 分卷 | 终极版模组文件 | 一键安装器为付费内容，获取方式请私聊群主 |\n"
     ) + doc[end:]
     doc = re.sub(r"^根目录只剩几样固定文件。.*$",
         "V13.3 的 .NET 6 x64 运行库已放进一键安装 ZIP，网盘根目录里的旧运行库不用另下。",
@@ -100,7 +105,7 @@ def setup(doc):
     start = doc.index("沙盒就是生存模式。")
     end = doc.index("## 装完的目录长什么样")
     doc = doc[:start] + intro + "\n\n" + steps + "\n\n" + (
-        "最小包与完整版只需要各自的一键安装 ZIP。终极版还要下载分卷，见下方。剧情模式看 03。"
+        "最小包与完整版只需要各自的一键安装 ZIP。终极版的安装器获取方式见下方。剧情模式看 03。"
         "\n\nSteam 游戏目录找不到时，右键库里的 The Long Dark，管理，浏览本地文件；装对后 winhttp.dll 和 tld.exe 同一层。"
         "\n\n进存档后按 Tab 打开菜单。"
     ) + "\n\n" + doc[end:]
@@ -115,13 +120,13 @@ def setup(doc):
 def modlist(doc):
     doc = doc.replace("DlcUnlock.dll 是 DLC 补丁。", "V13.3 的 DLC 由 Steam 管理。", 1)
     doc = re.sub(r"^\| TheLongDevelopment \|.*$", f"| TheLongDevelopment | {development} |", doc, flags=re.M)
-    doc = doc.replace("（182 个分卷，V12 起比以前大很多），推荐找群主远程安装", f"（V13.3 带 {volumes} 个分卷和一个一键安装 ZIP）")
+    doc = doc.replace("（182 个分卷，V12 起比以前大很多），推荐找群主远程安装", f"（网盘公开 {volumes} 个分卷，一键安装器的获取方式见 02）")
     doc = doc.replace("在完整版的基础上多了 61 个功能 mod 和 20 个物品包，加上前置一共 111 个。", "在完整版的基础上加入更多模组和物品。")
-    doc = doc.replace("（182 个分卷）", f"（V13.3 有 {volumes} 个分卷和一个一键安装 ZIP）")
+    doc = doc.replace("（182 个分卷）", f"（网盘公开 {volumes} 个分卷）")
     doc = doc.replace("装的时候推荐找群主远程。", "安装步骤见 02。")
     doc = doc.replace("现在是 1.3.3，https://www.nexusmods.com/thelongdark/mods/176 ，12 月 9 日晚重传的完整版、终极版和单独版 zip 也换成了 1.3.3，最小安装包不带它",
         "V13.3 完整版、终极版和网盘单独版已更新到 1.3.4，最小安装包不带它")
-    return insert(doc, "## 每个包里有几个 mod", rarity)
+    return insert(doc, "## 每个包里有几个 mod", rarity + "\n\n" + hut_door_torch)
 
 
 def troubleshooting(doc):
@@ -135,7 +140,9 @@ def troubleshooting(doc):
     return doc[:start] + (
         "## 启动报 Runtime config not found 或缺少 .NET\n\n"
         "V13.3 沙盒包请重新运行一键安装器，它会检查 .NET 6 x64 并用随包安装程序补装。提示需要重启 Windows 时，重启后再次双击安装器。"
-        "winhttp.dll 应与 tld.exe 同级，MelonLoader 文件夹也在这一层。安全软件报拦截时，检查提示的文件名与来源；不要直接关闭防护。"
+        "winhttp.dll 应与 tld.exe 同级，MelonLoader 文件夹也在这一层。"
+        "\n\n## 一键修复补丁被防护程序拦截\n\n"
+        + protection_help + "V13.3 一键安装器不会修改系统防护设置。"
         "\n\n## Development 启动还提示更新\n\n"
         + development + " 检查是否下载的是 V13.3 终极版，所有分卷是否齐全，并用新的一键安装器覆盖。"
         "\n\n## 衣服合成、拆分或读档后词条改变\n\n"

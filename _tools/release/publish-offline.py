@@ -54,7 +54,12 @@ done((folders, urls))
         upload_header = Path(rel.HERE, "bh_baidu.py").read_text(encoding="utf-8")
         selector = "input[name=html5uploader]"
 
-    paths = {k: sorted(p for p in (directory / edition).iterdir() if p.is_file()) for k, edition in EDITIONS.items()}
+    paid_installer = f"TLD-v{NEW}_Ultimate_一键安装.zip"
+    paths = {
+        k: sorted(p for p in (directory / edition).iterdir()
+                  if p.is_file() and not (k == "ul" and p.name == paid_installer))
+        for k, edition in EDITIONS.items()
+    }
     wanted = {k: {p.name: p.stat().st_size for p in ps} for k, ps in paths.items()}
     if not all(wanted.values()):
         raise RuntimeError("One of the release folders has no package files.")
