@@ -47,7 +47,7 @@ internal static class AffixPatches
 	{
 		private static void Postfix(GearItem gi)
 		{
-			AffixApplier.Apply(gi, AffixStore.GetOrRoll(gi));
+			AffixApplier.Apply(gi, ClothingExpandedPatches.TakeReplacementRoll(gi) ?? AffixStore.GetOrRoll(gi));
 		}
 	}
 

@@ -186,6 +186,18 @@ internal static class AffixStore
 		}
 	}
 
+	internal static bool AssignRoll(GearItem gi, ItemRoll roll)
+	{
+		string key = KeyOf(gi, true);
+		if (key == null)
+		{
+			return false;
+		}
+		rolls[key] = roll;
+		dirty = true;
+		return true;
+	}
+
 	// string.GetHashCode is randomized per process in .NET 6, so the seed uses a fixed hash.
 	private static uint Fnv(string s)
 	{

@@ -29,6 +29,7 @@ internal sealed class Mod : MelonMod
 	public override void OnLateInitializeMelon()
 	{
 		Patches.TldHacksCompat.Apply(HarmonyInstance);
+		Patches.ClothingExpandedPatches.Apply(HarmonyInstance);
 	}
 
 	public override void OnSceneWasLoaded(int buildIndex, string sceneName)
