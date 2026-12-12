@@ -11,10 +11,14 @@ out.mkdir(parents=True, exist_ok=True)
 intro = "当前沙盒版：TldHacks V13.3，适用 Steam Windows x64 版《漫漫长夜》2.61。"
 rarity = "完整版和终极版带 RarityRework 1.3.4。服装拓展给鞋子装卸冰爪、给裤子装卸工具带、给驼鹿皮包装卸刀鞘时，新装备会继承原装备的词条。"
 development = "TheLongDevelopment 是终极版的额外地图和材质模块。V13.3 带 2.55.1 的完整资源，从本地加载，启动时不用更新 Development，也不用代理。"
+upgrade = (
+    "下载对应档位的 V13.3，解压一键安装 ZIP，双击 TLD一键安装.bat。"
+    f"终极版还要把 .001 到 .{volumes:03d} 全部放齐。"
+)
 steps = (
     "游戏需要先从 Steam 安装。关闭游戏，解压对应的「一键安装.zip」，双击「TLD一键安装.bat」，装完从 Steam 启动。"
     "缺少 .NET 6 x64 时，安装器用包内的微软离线运行库补装；如弹出 Windows 管理员确认，点「是」。已安装就跳过。"
-    "安装器会备份旧模组，保留已有 ModData。下载齐一档后，安装模组和首次启动不用再联网补文件。Windows 安全中心保持开启。DLC 由 Steam 管理。"
+    "安装器会备份旧模组，保留已有 ModData。下载齐一档后，安装模组和首次启动不用再联网补模组依赖。Windows 安全中心保持开启。DLC 由 Steam 管理。"
 )
 ultimate = (
     f"终极版下载一键安装 ZIP 和全部 {volumes} 个 `.7z` 分卷。"
@@ -34,9 +38,19 @@ def edit(name, transform):
 
 def index(doc):
     doc = re.sub(r"^知识库更新日期：.*$", f"知识库更新日期：{date.today().isoformat()}。", doc, count=1, flags=re.M)
-    doc = doc.replace("当前发布版本：TldHacks V13.2", intro + " " + development + "\n\n历史发布：TldHacks V13.2", 1)
-    doc = re.sub(r"^.*终极版网盘里有分卷，照样多推荐找群主远程安装，剧情", lambda m: m[0].replace(
-        "终极版网盘里有分卷，照样多推荐找群主远程安装，剧情", "剧情"), doc, count=1, flags=re.M)
+    doc = re.sub(r"^当前发布版本：.*$", intro + " " + development
+        + "\n\n剧情 1 到 4 章包是 V1.7，第 5 章包是 V1.4，按 03 安装。沙盒版本历史见 10。", doc, count=1, flags=re.M)
+    doc = doc.replace("默认按 V13.2 和游戏 2.61 回答。游戏 10 月 28 日更新以后旧包会报错，对方用的是 v9.9 或更早，先让他整包换 V13.2 再看。",
+        "默认按 V13.3 和游戏 2.61 回答。沙盒旧包遇到启动报错或 Development 更新，先让群友换到对应档位的 V13.3。", 1)
+    doc = doc.replace("下载最新的最小安装包，解压到游戏根目录覆盖即可", upgrade.rstrip("。"))
+    doc = doc.replace("08 最上面一节，整包换 V13.2", "Steam 游戏是 2.61 时，按 02 重装对应档位的 V13.3，仍报错查 08。", 1)
+    doc = doc.replace("| 解压要密码 | 01，密码 tld2026 |", "| 解压要密码 | V13.3 沙盒包无密码。老剧情分卷按 03，密码 tld2026。 |", 1)
+    doc = doc.replace("| 装完进游戏没菜单 | 08 第一条 |", "| 装完进游戏没菜单 | 08 的「装完进游戏没有菜单」一节。 |", 1)
+    doc = re.sub(r"，百度网盘「TLD HACK V2.61」放的是同样的东西（[^）]*）",
+        "。百度网盘「TLD HACK V2.61」用群公告里的原分享。两盘都有 V13.3 三档沙盒包", doc, count=1)
+    doc = doc.replace("V13.2 里的 SCPlusFix++", "V13.3 里的 SCPlusFix++", 1)
+    doc = re.sub(r"^\| (名字带 ？？？ .*?) \|.*$", r"| \1 | 见 07 的物品稀有度。V13.3 完整版、终极版和网盘单独版带 RarityRework 1.3.4，最小包不带。 |", doc, count=1, flags=re.M)
+    doc = re.sub(r"^\| 包里有几个 mod、终极版比完整版多了啥 \|.*$", "| 包里有哪些 mod、终极版比完整版多了啥 | 见 07 的版本说明和整合模组清单。 |", doc, count=1, flags=re.M)
     doc = re.sub(r"^\| 终极版在哪下 \|.*$", f"| 终极版在哪下 | 看 01，网盘 2_ 开头的 V13.3 文件夹；{ultimate} |", doc, flags=re.M)
     doc = re.sub(r"^7\. 远程安装和定制转私聊。.*$", "7. 安装先给 V13.3 一键安装步骤。只有群友想找人代装时，再让他私聊群主。", doc, flags=re.M)
     lines = (
@@ -72,7 +86,12 @@ def downloads(doc):
         "V13.3 的 .NET 6 x64 运行库已放进一键安装 ZIP，网盘根目录里的旧运行库不用另下。",
         doc, count=1, flags=re.M)
     doc = doc.replace("装 mod 前要先装它，装过就跳过", "旧剧情安装说明仍会用到，V13.3 沙盒版已经随包附带")
-    doc = doc.replace("当前发给群里的是 TldHacks V13.2（12 月 9 日），适配游戏 2.61 版（12 月 9 日的铁路更新）。", intro + "\n\n历史发布：")
+    start = doc.index("## 版本号")
+    end = doc.index("## 视频教程", start)
+    doc = doc[:start] + "## 版本号\n\n" + intro + "\n\n" + upgrade + "\n\n" + (
+        "V13.3 整合包内置运行库和模组资源。完整版、终极版还有物品稀有度 1.3.4。历史改动见 10。\n\n"
+    ) + doc[end:]
+    doc = doc.replace("安装前先看安装教程视频，跟着视频装最省事。文字步骤见 02。", "旧视频可查玩法和操作。V13.3 沙盒安装步骤见 02。")
     doc = doc.replace("终极版只能远程安装。", "终极版可以按 02 的步骤一键安装。")
     return doc
 
@@ -85,6 +104,10 @@ def setup(doc):
         "\n\nSteam 游戏目录找不到时，右键库里的 The Long Dark，管理，浏览本地文件；装对后 winhttp.dll 和 tld.exe 同一层。"
         "\n\n进存档后按 Tab 打开菜单。"
     ) + "\n\n" + doc[end:]
+    doc = doc.replace("← 新拖进来的", "← 一键安装器写入")
+    doc = doc.replace("自己那份 MelonLoader 保留，只把 Mods 文件夹拿过去。版本要求是 MelonLoader 0.7.3。",
+        "直接用 V13.3 一键安装器。它会备份原有的加载器和模组，安装这份包自带的 MelonLoader 和预生成文件，并保留 ModData。")
+    doc = re.sub(r"^Steam 更新有可能覆盖掉 winhttp\.dll.*$", "Steam 更新后先确认游戏仍是 2.61。仍是 2.61 但菜单不出来时，按 08 排查，必要时重新运行同档的一键安装器。", doc, count=1, flags=re.M)
     start = doc.index("## 终极版")
     return doc[:start] + "## 终极版\n\n" + ultimate + "\n\n" + development + "\n"
 
@@ -93,10 +116,20 @@ def modlist(doc):
     doc = doc.replace("DlcUnlock.dll 是 DLC 补丁。", "V13.3 的 DLC 由 Steam 管理。", 1)
     doc = re.sub(r"^\| TheLongDevelopment \|.*$", f"| TheLongDevelopment | {development} |", doc, flags=re.M)
     doc = doc.replace("（182 个分卷，V12 起比以前大很多），推荐找群主远程安装", f"（V13.3 带 {volumes} 个分卷和一个一键安装 ZIP）")
+    doc = doc.replace("在完整版的基础上多了 61 个功能 mod 和 20 个物品包，加上前置一共 111 个。", "在完整版的基础上加入更多模组和物品。")
+    doc = doc.replace("（182 个分卷）", f"（V13.3 有 {volumes} 个分卷和一个一键安装 ZIP）")
+    doc = doc.replace("装的时候推荐找群主远程。", "安装步骤见 02。")
+    doc = doc.replace("现在是 1.3.3，https://www.nexusmods.com/thelongdark/mods/176 ，12 月 9 日晚重传的完整版、终极版和单独版 zip 也换成了 1.3.3，最小安装包不带它",
+        "V13.3 完整版、终极版和网盘单独版已更新到 1.3.4，最小安装包不带它")
     return insert(doc, "## 每个包里有几个 mod", rarity)
 
 
 def troubleshooting(doc):
+    doc = doc.replace("去 01 里的新网盘链接下 V11，整包重新装一遍，装完跑一次禁用脚本", "确认 Steam 游戏是 2.61，再按 01 和 02 下载并安装同档 V13.3")
+    doc = doc.replace("现在直接换 V11", "Steam 游戏是 2.61 的话，直接重装 V13.3")
+    doc = doc.replace("整包换 V11，见最上面一节", "确认游戏是 2.61，整包换 V13.3")
+    doc = doc.replace("换 V13.0 就好", "游戏是 2.61 时，换 V13.3")
+    doc = re.sub(r"^出地堡时地堡里的家具全被收进背包.*$", "出地堡时家具被收进背包的问题已在 MoreBunkers 1.5.1 修复。V13.3 完整版和终极版自带 1.5.1。最小包用网盘选装目录的 1.5.1。已进背包的家具可以在装修模式摆回原位。", doc, count=1, flags=re.M)
     start = doc.rfind("\n## ", 0, doc.index("报 Runtime config not found")) + 1
     end = doc.index("\n## ", start)
     return doc[:start] + (
