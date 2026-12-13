@@ -51,27 +51,46 @@ internal static class AffixPatches
 		}
 	}
 
+	private static bool SameRoll(GearItem stack, GearItem incoming)
+	{
+		if (!AffixStore.Enabled) return true;
+		ItemRoll a = AffixStore.GetOrRoll(stack);
+		ItemRoll b = AffixStore.GetOrRoll(incoming);
+		if (a == b) return true;
+		if (a == null || b == null || a.t != b.t || a.m != b.m || a.d != b.d || a.a.Count != b.a.Count) return false;
+		foreach (var pair in a.a)
+			if (!b.a.TryGetValue(pair.Key, out float value) || value != pair.Value) return false;
+		return System.Linq.Enumerable.SequenceEqual(a.x ?? new(), b.x ?? new());
+	}
+
 	[HarmonyPatch(typeof(StackableItem), "CanStackItems")]
 	private static class CanStackItems
 	{
 		private static void Postfix(GearItem gearStack, GearItem gearToAdd, ref bool __result)
 		{
-			if (!__result || !AffixStore.Enabled)
-			{
-				return;
-			}
-			ItemRoll a = AffixStore.Get(gearStack);
-			ItemRoll b = AffixStore.Get(gearToAdd);
-			// Inventory.AddGear tries to stack before our AddGear Postfix rolls the new item, so roll it here.
-			if (b == null && a != null)
-			{
-				b = AffixStore.GetOrRoll(gearToAdd);
-			}
-			// ？？？ stacks keep their own anomalies, so only the same roll may stack.
-			if ((a?.t ?? 0) != (b?.t ?? 0) || (a?.Top == true && (a.d != b.d || !string.Join(",", a.x ?? new()).Equals(string.Join(",", b.x ?? new())))))
-			{
-				__result = false;
-			}
+			if (__result && !SameRoll(gearStack, gearToAdd)) __result = false;
+		}
+	}
+
+	// Both player pickup and container transfer call this directly in 2.61.
+	[HarmonyPatch(typeof(StackableItem), "GetClosestMatchStackable")]
+	private static class ClosestStack
+	{
+		private static void Postfix(GearItem gearToAdd, ref GearItem __result)
+		{
+			if (__result != null && !SameRoll(__result, gearToAdd)) __result = null;
+		}
+	}
+
+	// Inventory.Deserialize combines units by name here, bypassing both StackableItem checks.
+	[HarmonyPatch(typeof(Inventory), "TryStackingItem")]
+	private static class RestoreMedicineStacks
+	{
+		private static bool Prefix(GearItem gi, ref bool __result)
+		{
+			if (!AffixStore.Enabled || AffixCatalog.KindOf(gi) != GearKind.Medicine) return true;
+			__result = false;
+			return false;
 		}
 	}
 

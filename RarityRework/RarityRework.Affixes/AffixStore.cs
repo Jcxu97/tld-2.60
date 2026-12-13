@@ -186,6 +186,12 @@ internal static class AffixStore
 		}
 	}
 
+	internal static void Forget(string guid, GearItem replacement)
+	{
+		if (!string.IsNullOrEmpty(guid) && guid != KeyOf(replacement, false) && rolls.Remove(guid))
+			dirty = true;
+	}
+
 	internal static bool AssignRoll(GearItem gi, ItemRoll roll)
 	{
 		string key = KeyOf(gi, true);
