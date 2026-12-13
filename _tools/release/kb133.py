@@ -130,6 +130,7 @@ def modlist(doc):
 
 
 def troubleshooting(doc):
+    doc = re.sub(r"^配置删过了、脚本跑过了.*$", "关闭游戏，重新运行对应档位的一键安装器。不要直接删除 Mods 文件夹。手动重装前先备份存档、Mods/ModData 和个人设置。存档位置见 09。", doc, flags=re.M)
     doc = doc.replace("去 01 里的新网盘链接下 V11，整包重新装一遍，装完跑一次禁用脚本", "确认 Steam 游戏是 2.61，再按 01 和 02 下载并安装同档 V13.3")
     doc = doc.replace("现在直接换 V11", "Steam 游戏是 2.61 的话，直接重装 V13.3")
     doc = doc.replace("整包换 V11，见最上面一节", "确认游戏是 2.61，整包换 V13.3")
