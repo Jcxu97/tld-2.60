@@ -11,8 +11,10 @@ internal static class ReleaseFixes
     internal static bool Apply(string path, string output)
     {
         string mod = Path.GetFileNameWithoutExtension(path);
-        if (mod is not ("ComplexLogger" or "SaveManager" or "ModComponent" or "CoastalFulmar")) return false;
-        using var module = ModuleDefinition.ReadModule(path);
+        if (mod is not ("ComplexLogger" or "SaveManager" or "ModComponent" or "CoastalFulmar" or "AfflictionsAndBuffs")) return false;
+        using var resolver = new DefaultAssemblyResolver();
+        resolver.AddSearchDirectory(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), "..", "MelonLoader", "Il2CppAssemblies")));
+        using var module = ModuleDefinition.ReadModule(path, new ReaderParameters { AssemblyResolver = resolver });
         var methods = new System.Collections.Generic.List<MethodDefinition>();
         foreach (var type in module.GetTypes())
             methods.AddRange(type.Methods.Where(m => m.HasBody));
@@ -42,6 +44,20 @@ internal static class ReleaseFixes
             var objectType = ((MethodReference)store.Next.Next.Next.Operand).DeclaringType;
             ((VariableDefinition)store.Operand).VariableType = objectType;
             il.InsertBefore(unknown, il.Create(OpCodes.Br, store));
+        }
+        else if (mod == "AfflictionsAndBuffs")
+        {
+            // The menu has a player object but no HUD atlas. Exit the delayed buff before it creates an icon.
+            var body = methods.Single(m => m.Name == "MoveNext" && m.DeclaringType.DeclaringType?.Name == "Determination"
+                && m.DeclaringType.Name.StartsWith("<DoStartBuffNextFrame>")).Body;
+            var player = body.Instructions.Single(i => i.Operand is MethodReference r && r.Name == "GetPlayerObject");
+            var manager = ((MethodReference)player.Operand).DeclaringType;
+            var menu = new MethodReference("IsMainMenuActive", module.TypeSystem.Boolean, manager);
+            var il = body.GetILProcessor();
+            il.InsertBefore(player, il.Create(OpCodes.Call, menu));
+            il.InsertBefore(player, il.Create(OpCodes.Brfalse_S, player));
+            il.InsertBefore(player, il.Create(OpCodes.Ldc_I4_0));
+            il.InsertBefore(player, il.Create(OpCodes.Ret));
         }
         else if (mod == "CoastalFulmar")
         {

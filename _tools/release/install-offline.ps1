@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $launcher = Split-Path -Parent $env:TLD_INSTALLER
 $edition = $env:TLD_INSTALL_EDITION
-$versionPattern = '^TLD-v(?<version>\d+\.\d+)_' + [regex]::Escape($edition) + '\.7z(?:\.001)?$'
+$packageName = '@PACKAGE@'
 
 function Install-Runtime {
     $dotnet = Join-Path $env:ProgramW6432 'dotnet\dotnet.exe'
@@ -16,6 +16,12 @@ function Install-Runtime {
     $result = Start-Process -FilePath $installer -ArgumentList '/install','/quiet','/norestart' -Verb RunAs -Wait -PassThru
     if ($result.ExitCode -in 3010,1641) { throw '运行库需要重启 Windows。重启后再次运行安装器。' }
     if ($result.ExitCode -ne 0 -or -not (Has-Runtime)) { throw ".NET 6 x64 未安装成功，退出码：$($result.ExitCode)。" }
+}
+
+function Move-Root($source, $target) {
+    # Windows PowerShell Move-Item can move a directory file by file when a child is locked.
+    if ([IO.Directory]::Exists($source)) { [IO.Directory]::Move($source, $target) }
+    else { [IO.File]::Move($source, $target) }
 }
 
 function Find-Game {
@@ -39,15 +45,17 @@ function Find-Game {
 }
 
 try {
-    $roots = @($launcher)
+    $file = Join-Path $launcher $packageName
     $parent = Split-Path -Parent $launcher
-    if ($parent) { $roots += $parent }
-    $packs = foreach ($root in $roots | Select-Object -Unique) {
-        if (($root -split '[\\/]') -match '^old(?:$|文件)') { continue }
-        Get-ChildItem -LiteralPath $root -File | Where-Object { $_.Name -match $versionPattern }
+    if ($edition -eq 'Ultimate' -and $parent) {
+        $other = Join-Path $parent $packageName
+        if (Test-Path -LiteralPath $other -PathType Leaf) {
+            if (Test-Path -LiteralPath $file -PathType Leaf) { throw "找到两套分卷，请只保留一套：$file 和 $other" }
+            $file = $other
+        }
     }
-    $pack = $packs | Sort-Object { [version]([regex]::Match($_.Name, $versionPattern).Groups['version'].Value) } -Descending | Select-Object -First 1
-    if (-not $pack) { throw '没找到整合包。请把一键安装文件夹和 .7z 文件或全套 .7z.001 分卷放在同一目录。' }
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "未找到 $packageName，请完整解压对应版本的安装包。" }
+    $pack = Get-Item -LiteralPath $file
     $zip = Join-Path $launcher '7zr.exe'
     if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) { throw '缺少随包附带的 7zr.exe，请完整解压一键安装目录。' }
     $game = $env:TLD_GAME_DIR
@@ -56,6 +64,9 @@ try {
     if (-not $game -or -not (Test-Path -LiteralPath (Join-Path $game 'tld.exe') -PathType Leaf) -or
         -not (Test-Path -LiteralPath (Join-Path $game 'GameAssembly.dll') -PathType Leaf)) { throw '未找到游戏本体，请确认游戏目录。' }
     $game = (Resolve-Path -LiteralPath $game).Path
+    $versionFile = Join-Path $game 'tld_Data\StreamingAssets\version.txt'
+    $actual = if (Test-Path -LiteralPath $versionFile -PathType Leaf) { [IO.File]::ReadAllText($versionFile).Trim() } else { '缺少 version.txt' }
+    if ($actual -ne '2.61 191146 S') { throw "仅适用 Steam 2.61 191146 S。当前目录：$game，检测结果：$actual" }
     if (Get-Process -Name tld -ErrorAction SilentlyContinue) { throw '请退出游戏后再次运行安装器。' }
 
     Install-Runtime
@@ -78,20 +89,22 @@ try {
                 $original = Join-Path $game $name
                 if (-not (Test-Path -LiteralPath $original)) { continue }
                 if (-not (Test-Path -LiteralPath $backup)) { New-Item -ItemType Directory -Path $backup | Out-Null }
-                Move-Item -LiteralPath $original -Destination (Join-Path $backup $name)
+                Move-Root $original (Join-Path $backup $name)
                 $saved.Add($name)
             }
-            $oldModData = Join-Path $backup 'Mods\ModData'
-            if (Test-Path -LiteralPath $oldModData) { Copy-Item -LiteralPath $oldModData -Destination (Join-Path $stage 'Mods') -Recurse }
+            foreach ($entry in 'ModData','TldHacks.json','TldHacks_Transitions.txt','RarityRework.json','ItemPicker.json','ItemPickerCustomList.txt','PerfectPlacement.poses.txt') {
+                $old = Join-Path $backup "Mods\$entry"
+                if (Test-Path -LiteralPath $old) { Copy-Item -LiteralPath $old -Destination (Join-Path $stage 'Mods') -Recurse -Force }
+            }
             foreach ($name in $rootsToInstall) {
                 $incoming = Join-Path $stage $name
                 if (-not (Test-Path -LiteralPath $incoming)) { continue }
-                Move-Item -LiteralPath $incoming -Destination (Join-Path $game $name)
+                Move-Root $incoming (Join-Path $game $name)
                 $added.Add($name)
             }
         } catch {
-            foreach ($name in $added) { Move-Item -LiteralPath (Join-Path $game $name) -Destination (Join-Path $stage $name) }
-            foreach ($name in $saved) { Move-Item -LiteralPath (Join-Path $backup $name) -Destination (Join-Path $game $name) }
+            foreach ($name in $added) { Move-Root (Join-Path $game $name) (Join-Path $stage $name) }
+            foreach ($name in $saved) { Move-Root (Join-Path $backup $name) (Join-Path $game $name) }
             throw
         }
         Write-Host "安装成功：$($pack.Name)。现在可以从 Steam 启动游戏。" -ForegroundColor Green
