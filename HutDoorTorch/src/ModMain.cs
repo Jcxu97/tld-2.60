@@ -24,7 +24,7 @@ public class ModMain : MelonMod
         Settings = new Settings();
         Settings.AddToModSettings("钓鱼小屋门和壁挂火把");
         TldHacksCompat.Install(HarmonyInstance);
-        Log.Msg("HutDoorTorch v1.0.0 已加载");
+        Log.Msg($"HutDoorTorch v{Info.Version} 已加载");
     }
 
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)

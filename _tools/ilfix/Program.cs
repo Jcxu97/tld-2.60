@@ -39,6 +39,7 @@ internal static class Program
 
         foreach (string path in args.Skip(1))
         {
+            if (ReleaseFixes.Apply(path, outDir)) continue;
             ModuleDefinition module = ModuleDefinition.FromFile(path);
             // MelonLoader 跑在 .NET 6 上,以前 net8 版 ilfix 克隆进去的 System.Runtime 8.0 引用加载不了。
             // 要在克隆前改,不然克隆时按名字会挑中 8.0 那条。不能删,AsmResolver 拿它当 corlib

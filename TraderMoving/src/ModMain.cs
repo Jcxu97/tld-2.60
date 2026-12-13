@@ -32,7 +32,7 @@ public class ModMain : MelonMod
         Settings.AddToModSettings("TraderMoving");
         SelfCheck.Run();
         ScPlusPickup.Install(HarmonyInstance);
-        Log.Msg($"TraderMoving v1.0.0 已加载:看着无线电或交易箱按 {Settings.CarryKey} 选中,右键抱起"
+        Log.Msg($"TraderMoving v{Info.Version} 已加载:看着无线电或交易箱按 {Settings.CarryKey} 选中,右键抱起"
               + $" | 无线电 {(Settings.EnableRadio ? "开" : "关")},交易箱 {(Settings.EnableExchangeBox ? "开" : "关")}");
     }
 
