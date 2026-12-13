@@ -936,6 +936,40 @@ internal static class ExtraOneShot
 // 物品 / 蓝图 / 治愈 等一次性操作
 internal static class QuickActions
 {
+#if !STORY_EDITION && !EP5_EDITION
+    private static Inventory _scentInventory;
+    private static float _scentUntil;
+
+    public static void ClearScent()
+    {
+        var inv = GameManager.GetInventoryComponent();
+        if (inv == null || GameManager.IsMainMenuActive()) return;
+        if (_scentInventory == null && inv.m_SuppressScentIndicator) return;
+        _scentUntil = Time.realtimeSinceStartup + 60f;
+        if (_scentInventory == null)
+        {
+            _scentInventory = inv;
+            // 2.61 的动物嗅觉也检查这个标志。只清 m_TotalScentIntensity 会被背包重新算回去。
+            inv.SetSuppressScentIndicator(true);
+            MelonLoader.MelonCoroutines.Start(RestoreScent(inv));
+        }
+        CheatState.LastActionLog = I18n.T("已消除气味，持续 60 秒", "Scent cleared for 60 seconds");
+    }
+
+    private static System.Collections.IEnumerator RestoreScent(Inventory inv)
+    {
+        while (inv != null && _scentInventory == inv && Time.realtimeSinceStartup < _scentUntil)
+            yield return null;
+        if (_scentInventory == inv) ResetScent();
+    }
+
+    internal static void ResetScent()
+    {
+        if (_scentInventory != null) _scentInventory.SetSuppressScentIndicator(false);
+        _scentInventory = null;
+    }
+#endif
+
     // 一键修复所有背包物品耐久到满
     public static void RepairAllInventory()
     {

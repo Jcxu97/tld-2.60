@@ -13,11 +13,11 @@ using UnityEngine;
 #elif EP5_EDITION
 [assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacksEp5", "1.0", "user")]
 #else
-[assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacks", TldHacks.ModMain.VERSION + ".0", "user")]
+[assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacks", TldHacks.ModMain.VERSION + ".0.0", "user")]
 // 程序集版本。csproj 设了 GenerateAssemblyInfo=false,<Version> 不会进 DLL 元数据,
 //   右键看属性一直是 0.0.0.0,玩家对不上自己装的是哪一版,所以这里显式写。
-[assembly: AssemblyVersion(TldHacks.ModMain.VERSION + ".0")]
-[assembly: AssemblyFileVersion(TldHacks.ModMain.VERSION + ".0")]
+[assembly: AssemblyVersion(TldHacks.ModMain.VERSION + ".0.0")]
+[assembly: AssemblyFileVersion(TldHacks.ModMain.VERSION + ".0.0")]
 [assembly: AssemblyInformationalVersion(TldHacks.ModMain.VERSION)]
 #endif
 [assembly: MelonGame("Hinterland", "TheLongDark")]
@@ -29,7 +29,7 @@ namespace TldHacks;
 public class ModMain : MelonMod
 {
     // 全 mod 唯一的版本号来源。MelonInfo / 程序集版本 / 菜单标题栏 / 启动日志都从这里取。
-    internal const string VERSION = "13.3";
+    internal const string VERSION = "14";
 
     public static MelonLogger.Instance Log;
     internal static TldHacksSettings Settings;
@@ -714,34 +714,6 @@ public class ModMain : MelonMod
 
     public override void OnLateInitializeMelon()
     {
-        // BlueprintCleaner 的 ScrollBehaviourItem.OnClick Postfix 调用了 TLD 2.55 中不存在的
-        // GameManager.IsBootSceneActive()，导致 MissingMethodException 刷屏。
-        // 在所有 mod 加载完后移除该 broken postfix。
-        // 2.24 无 Il2CppTLD.UI.Scroll 命名空间(滚动列表体系是 2.55 引入的),
-        // 且剧情版不会装 BlueprintCleaner(它依赖 2.55 的蓝图系统),整块跳过。
-#if !STORY_EDITION
-        try
-        {
-            var target = HarmonyLib.AccessTools.Method(typeof(Il2CppTLD.UI.Scroll.ScrollBehaviourItem), "OnClick");
-            if (target != null)
-            {
-                var patchInfo = HarmonyLib.Harmony.GetPatchInfo(target);
-                if (patchInfo != null)
-                {
-                    foreach (var p in patchInfo.Postfixes)
-                    {
-                        if (p.PatchMethod?.DeclaringType?.Assembly?.GetName()?.Name == "BlueprintCleaner")
-                        {
-                            HarmonyInstance.Unpatch(target, p.PatchMethod);
-                            Log.Msg("[Compat] Unpatched BlueprintCleaner broken Postfix on ScrollBehaviourItem.OnClick");
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        catch (Exception ex) { Log.Warning($"[Compat] BlueprintCleaner unpatch failed: {ex.Message}"); }
-#endif
         DoubleBarrelRecoilCompat.Install(HarmonyInstance);
         AfflictionComponentCompat.Install(HarmonyInstance);
     }
@@ -1064,6 +1036,9 @@ public class ModMain : MelonMod
         //   改为:每次场景切换都重置稳定计时,由 OnUpdate 跑满 180 帧无崩才清(见 OnUpdate)。
         if (!_sentinelCleared) _stableFrames = 0;
         BreakDownCleanup.Armed = false;
+#if !STORY_EDITION && !EP5_EDITION
+        QuickActions.ResetScent();
+#endif
         if (sceneName != null && sceneName.Contains("MainMenu")) I18n.MarkGameReady();
         Patch_GearItem_Awake_BowRepair.OnSceneInitialized();
         Teleport.OnSceneLoaded(sceneName);

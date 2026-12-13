@@ -68,7 +68,7 @@ internal static partial class MenuTweaks
         return click ? !open : open;
     }
 
-    private static string KeyLabel(KeyCode key) => key == KeyCode.None ? I18n.T("未绑定", "Unbound") : key.ToString();
+    internal static string KeyLabel(KeyCode key) => key == KeyCode.None ? I18n.T("未绑定", "Unbound") : key.ToString();
 
     // 只读的热键行:左边说明,右边当前按键
     private static float KeyRow(Func<float, float, float, float, Rect> R, float x, float y, string label, KeyCode key)

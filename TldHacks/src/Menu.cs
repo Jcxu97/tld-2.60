@@ -1054,7 +1054,7 @@ internal static class Menu
 #endif
 
         // 一键搜刮放左列,三列高度接近
-        y1 = Section(c1, y1, I18n.T("一键搜刮", "Grab All Nearby"), I18n.T($"热键 {s.GrabAllKey}", $"Key {s.GrabAllKey}"));
+        y1 = Section(c1, y1, I18n.T("一键搜刮", "Grab All Nearby"), I18n.T("热键 ", "Key ") + MenuTweaks.KeyLabel(s.GrabAllKey));
         float grabR = MenuTweaks.DrawSliderCol3(RFunc, c1, y1, I18n.T("半径(米)", "Radius (m)"), s.GrabAllRadius, 1f, 50f, "F0", key: "GrabAllRadius");
         if (Mathf.Abs(grabR - s.GrabAllRadius) > 0.01f) { s.GrabAllRadius = grabR; s.RequestSave(); }
         y1 += ROW_ADV;
@@ -1072,6 +1072,12 @@ internal static class Menu
             MapHarvest.Trigger(true);
 #endif
         y1 += ROW_ADV + SECTION_END_ADV;
+
+#if !STORY_EDITION && !EP5_EDITION
+        y1 = Section(c1, y1, I18n.T("一次性操作", "One-shot Actions"), I18n.T("持续 60 秒", "60 seconds"));
+        if (Ui.Button("Act_ClearScentMain", R(c1, y1, TOG_W, ROW_H), I18n.T("消除气味", "Clear Scent"))) QuickActions.ClearScent();
+        y1 += ROW_ADV + SECTION_END_ADV;
+#endif
 
         // ═════════ 列 2:世界 & 环境 & 一次性 ═════════
         y2 = Section(c2, y2, I18n.T("动物", "Animals"));
@@ -1342,6 +1348,9 @@ internal static class Menu
 #if !STORY_EDITION
         y1 += ROW_ADV;
         if (Ui.Button("Act_RestoreLives",     R(c1,            y1, TOG_W, ROW_H), I18n.T("恢复火堆", "Restore Campfires")))  Cheats.RestoreLives();
+#if !EP5_EDITION
+        if (Ui.Button("Act_ClearScent",       R(c1 + TOG2_OFF, y1, TOG_W, ROW_H), I18n.T("消除气味", "Clear Scent")))       QuickActions.ClearScent();
+#endif
 #endif
         y1 += ROW_ADV + SECTION_END_ADV;
 
