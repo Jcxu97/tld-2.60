@@ -559,6 +559,10 @@ internal static class DynamicPatch
         Spec(typeof(Panel_Map), "CreateObjectPools", typeof(Patch_MapTextOutline),
             null, "Postfix", () => CheatState.QoL_MapTextOutline),
 #if !STORY_EDITION
+        Spec(typeof(PlayerManager), "TryAddToExistingStackable", typeof(Patch_StackMgr_PlayerMerge),
+            "Prefix", "Postfix", () => ModMain.Settings?.Stack_UseMaxHP == true, null,
+            new[] { typeof(GearItem), typeof(float), typeof(int), typeof(GearItem).MakeByRefType() }),
+
         // v9.7 整合地图管理(MapManagerPatches.cs)
         Spec(typeof(Panel_Map), "Enable", typeof(Patch_MapM_MapEnable),
             null, "Postfix", () => MapM.MapOpen, null, new[] { typeof(bool), typeof(bool) }),

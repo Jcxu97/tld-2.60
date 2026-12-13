@@ -274,7 +274,7 @@ internal static class Ui
 
     private static readonly Dictionary<string, string[]> Extra = new()
     {
-        ["Hotkey"] = new[] { "当前绑定的热键。在 ModSettings 里改键。", "The key that is set now. Change it in ModSettings." },
+        ["Hotkey"] = new[] { "在选项 → Mod 设置中点选快捷键，按 Backspace（退格键）取消绑定。", "Click the shortcut in Options → Mod Settings and press Backspace to unbind it." },
         ["SpeedTweaksEnabled"] = new[] { "关闭后蹲行、步行、冲刺都按原版速度。体力的三项不受这个开关影响。", "When off, crouch, walk and sprint use vanilla speed. The three stamina values do not use this switch." },
         ["SpeedMultiplier"] = new[] { "整个游戏按这个倍率运行,时间、动物和天气一起变快或变慢。1.0x 是原版。", "The whole game runs at this rate. Time, animals and weather all go faster or slower. 1.0x is vanilla." },
         ["Act_GrabNow"] = new[] { "马上把半径内的物品收进背包。开着(不捡丢物)时,自己丢在地上的东西不会被收走。", "Puts all items within the radius into your backpack now. When Skip Own Drops is on, items that you dropped stay on the ground." },
@@ -451,7 +451,7 @@ internal static class Ui
         ["MapM_RevealVista"] = new[] { "绘图时把范围内的远景点也标到地图上。", "Marks vista points in the mapped area on the map." },
         ["MapM_VistaNoPolaroid"] = new[] { "到了远景点没有对应的宝丽来照片时,自动放一张进背包和收藏,绘图效果和带着照片一样。", "At a vista point, you get its polaroid if you do not have it. The polaroid goes into your backpack and your collection." },
         ["MapM_CorpseOnMap"] = new[] { "你打死的动物(包括流血而死的)会显示在地图上。", "Animals that you kill show on the map. This includes animals that bleed out." },
-        ["MapM_HideHarvested"] = new[] { "一片植物采完以后,地图上对应的图标自动消失。", "Removes the map icon of a plant group after you harvest all of it." },
+        ["MapM_HideHarvested"] = new[] { "打开地图时，隐藏已采完的植物和动物尸体、已搜空的容器和人类尸体，以及已拆解的树枝图标。", "Opening the map hides harvested plants and carcasses, searched empty containers and corpses, and broken down limbs." },
         ["CE_SnareSure"] = new[] { "陷阱每次判定都抓到兔子,也不会坏。", "Each snare check catches a rabbit. The snare does not break." },
         ["CE_SnareInstant"] = new[] { "陷阱放下后马上判定一次,不用等几个小时。没抓到就照原版的间隔再等。要先开陷阱必中。", "The snare checks once right after you set it. If it catches nothing, it waits the normal time. Turn on Sure Snares first." },
         ["CE_LootNoEmpty"] = new[] { "容器生成东西时不会是空的,至少一件。只对还没打开过的容器有效。", "Containers always get at least one item. This works only on containers that you have not opened." },

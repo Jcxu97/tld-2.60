@@ -49,11 +49,13 @@ def build(edition, args):
             elif src.is_file():
                 shutil.copyfile(src, game / item)
         shutil.copyfile(args.tldhacks, game / "Mods" / "TldHacks.dll")
+        plugins = game / "Plugins"
+        plugins.mkdir(exist_ok=True)
+        shutil.copyfile(args.harmonycache, plugins / "HarmonyCache.dll")
         if edition != "Minimal":
             shutil.copyfile(args.rarity, game / "Mods" / "RarityRework.dll")
         if edition == "Ultimate":
             mods = game / "Mods"
-            shutil.copyfile(args.harmonycache, game / "Plugins" / "HarmonyCache.dll")
             shutil.copyfile(args.development, mods / "TheLongDevelopment.dll")
             shutil.copyfile(args.offline, mods / "TheLongDevelopmentOffline.dll")
             content = mods / "TLDev"

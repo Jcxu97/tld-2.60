@@ -254,7 +254,7 @@ internal static class ModSettingsEnData
         "MapM_RevealVista", "Show vista points",
         "MapM_VistaNoPolaroid", "Vista points without polaroids",
         "MapM_CorpseOnMap", "Show animal corpses on the map",
-        "MapM_HideHarvested", "Hide icons of harvested plants",
+        "MapM_HideHarvested", "Hide icons of depleted resources",
         "MapM_FillEmptyBunkers", "Make all bunkers full (random type)",
         "MapM_InterloperBunker", "Bunkers on Interloper and Misery",
         "MapM_BunkerKey", "Show bunkers hotkey",
@@ -518,6 +518,7 @@ internal static class ModSettingsEnData
         "Heater_TempBonus", "Adds this many degrees to each whale oil heater setting. 0 is vanilla.",
         "OilCan_WhaleMaxL", "The maximum litres in one whale oil can. 0 is the vanilla 5 L.",
         "OilCan_KeroseneMaxL", "The maximum litres in one kerosene jerrycan. 0 is vanilla (4 L for the rusty jerrycan).",
+        "MapM_HideHarvested", "Opening the map hides harvested plants and carcasses, searched empty containers and corpses, and broken down limbs.",
         "Stack_AddComponent", "Adds a stackable component to selected items such as coffee, tea, carrots and potatoes.",   // 给 Coffee/茶/胡萝卜/土豆等指定物品添加可堆叠
         "Stack_UseMaxHP", "Merged stacks take the higher Condition (eight deer hides all use the best one).",   // 堆叠时按更高 HP 计算(8 张鹿皮按最佳那张)
         "World_BowRepair", "Adds repair options for bows, by hand or at the milling machine.",   // 给弓类武器添加修理/磨坊选项

@@ -1,6 +1,9 @@
 ﻿using HarmonyLib;
 using Il2Cpp;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+#if !STORY_EDITION
+using Il2CppTLD.Gear;
+#endif
 using UnityEngine;
 
 namespace TldHacks;
@@ -41,6 +44,7 @@ internal static class StackManagerData
     {
         "GEAR_BirchSaplingDried", "GEAR_BearHideDried", "GEAR_BottleAntibiotics", "GEAR_BottlePainKillers",
         "GEAR_Carrot", "GEAR_CoffeeTin", "GEAR_GreenTeaPackage", "GEAR_GutDried",
+        "GEAR_CougarHide", "GEAR_CougarHideDried",
         "GEAR_LeatherDried", "GEAR_LeatherHideDried", "GEAR_MapleSaplingDried", "GEAR_MooseHideDried",
         "GEAR_PackMatches", "GEAR_Potato", "GEAR_RabbitPeltDried", "GEAR_StumpRemover",
         "GEAR_WolfPeltDried", "GEAR_WoodMatches",
@@ -54,6 +58,48 @@ internal static class StackManagerData
         return idx >= 0 ? name.Substring(0, idx) : name;
     }
 }
+
+#if !STORY_EDITION
+internal readonly struct StackMergeState
+{
+    private readonly GearItem _stack;
+    private readonly int _units;
+    private readonly float _condition;
+
+    private StackMergeState(GearItem stack, int units, float condition)
+    {
+        _stack = stack;
+        _units = units;
+        _condition = condition;
+    }
+
+    internal static StackMergeState Capture(Il2CppSystem.Collections.Generic.List<GearItemObject> items, GearItem gear, float condition)
+    {
+        if (items == null || gear == null || !StackManagerData.StackMerge.Contains(StackManagerData.Normalize(gear.name))) return default;
+        var stack = StackableItem.GetClosestMatchStackable(items, gear, condition);
+        if (stack == null || stack.m_StackableItem == null || condition <= stack.GetNormalizedCondition()) return default;
+        return new StackMergeState(stack, stack.m_StackableItem.m_Units, condition);
+    }
+
+    internal void Apply(bool merged)
+    {
+        if (!merged || _stack == null) return;
+        var stackable = _stack.m_StackableItem;
+        if (stackable == null || stackable.m_Units <= _units) return;
+        if (_stack.GetNormalizedCondition() < _condition)
+            _stack.CurrentHP = _stack.m_GearItemData.MaxHP * _condition;
+    }
+}
+
+// 原版合并会保留已有那堆的状态。只有原版确实合并后，才把较高的状态写回去。
+internal static class Patch_StackMgr_PlayerMerge
+{
+    static void Prefix(GearItem gearToAdd, float normalizedCondition, out StackMergeState __state) =>
+        __state = StackMergeState.Capture(GameManager.GetInventoryComponent()?.m_Items, gearToAdd, normalizedCondition);
+
+    static void Postfix(bool __result, StackMergeState __state) => __state.Apply(__result);
+}
+#endif
 
 [HarmonyPatch(typeof(GearItem), "Awake")]
 internal static class Patch_StackMgr_GearAwake

@@ -127,22 +127,30 @@ internal static class ModSettingsEn
                 try { pref = UnityEngine.PlayerPrefs.GetString("Language", ""); } catch { }
                 ModMain.Log?.Msg($"[ModSettingsEn] Mod Settings 面板语言={(useEn ? "English" : "中文")}(存档里的语言='{pref}')");
             }
-            if (!useEn) return;
+            bool isHotkey = field.FieldType == typeof(UnityEngine.KeyCode);
+            if (!useEn && !isHotkey) return;
 
-            EnsureTables();
+            if (useEn) EnsureTables();
             string key = field.Name;
             string en;
 
-            if (name != null && _names.TryGetValue(key, out en) && en.Length > 0)
+            if (useEn && name != null && _names.TryGetValue(key, out en) && en.Length > 0)
                 name = new NameAttribute(en) { Localize = name.Localize };
 
-            if (description != null && _descs.TryGetValue(key, out en) && en.Length > 0)
+            if (useEn && description != null && _descs.TryGetValue(key, out en) && en.Length > 0)
                 description = new DescriptionAttribute(en) { Localize = description.Localize };
 
-            if (section != null && _sections.TryGetValue(key, out en) && en.Length > 0)
+            if (isHotkey)
+            {
+                string text = description?.Description;
+                string hint = useEn ? "Click the shortcut and press Backspace to unbind." : "点击快捷键后，按 Backspace（退格键）取消绑定。";
+                description = new DescriptionAttribute(string.IsNullOrEmpty(text) ? hint : text + "\n" + hint);
+            }
+
+            if (useEn && section != null && _sections.TryGetValue(key, out en) && en.Length > 0)
                 section = new SectionAttribute(en) { Localize = section.Localize };
 
-            if (choice != null && _choices.TryGetValue(key, out var enArr))
+            if (useEn && choice != null && _choices.TryGetValue(key, out var enArr))
             {
                 var src = choice.Names;
                 // 长度必须一致 —— ChoiceAttribute.ValidateFor 会在构造期按长度校验,变了就抛。

@@ -68,12 +68,14 @@ internal static partial class MenuTweaks
         return click ? !open : open;
     }
 
+    private static string KeyLabel(KeyCode key) => key == KeyCode.None ? I18n.T("未绑定", "Unbound") : key.ToString();
+
     // 只读的热键行:左边说明,右边当前按键
     private static float KeyRow(Func<float, float, float, float, Rect> R, float x, float y, string label, KeyCode key)
     {
         Ui.Hover("Hotkey", R(x, y, COL_W3, ROW_H));
         GUI.Label(R(x, y, COL_W3 - 110f, ROW_H), label, LabelStyle ?? GUI.skin.label);
-        GUI.Label(R(x + COL_W3 - 110f, y, 110f, ROW_H), key.ToString(), ValueLabel ?? MutedLabel ?? GUI.skin.label);
+        GUI.Label(R(x + COL_W3 - 110f, y, 110f, ROW_H), KeyLabel(key), ValueLabel ?? MutedLabel ?? GUI.skin.label);
         return y + ROW_ADV;
     }
 
@@ -168,7 +170,7 @@ internal static partial class MenuTweaks
         y1 += ROW_ADV + SECTION_END_ADV;
 
         y1 = SectionCol(R, c1, y1, COL_W3, I18n.T("跳跃", "Jump"), "JumpEnabled", ref s.JumpEnabled, ref changed,
-            I18n.T($"热键 {s.JumpKey}", $"Key {s.JumpKey}"));
+            I18n.T("热键 ", "Key ") + KeyLabel(s.JumpKey));
         v = DrawSliderCol3(R, c1, y1, I18n.T("跳跃高度", "Height"), s.JumpHeight, 15f, 42f, "F0", key: "JumpHeight");
         if (v != s.JumpHeight) { s.JumpHeight = v; changed = true; }
         y1 += ROW_ADV;
@@ -207,7 +209,7 @@ internal static partial class MenuTweaks
         y1 += ROW_ADV + SECTION_END_ADV;
 
         y2 = SectionCol(R, c2, y2, COL_W3, I18n.T("时间加速", "Time Scale"),
-            I18n.T($"按住 {s.TimeScaleKey1} / {s.TimeScaleKey2}", $"Hold {s.TimeScaleKey1} / {s.TimeScaleKey2}"));
+            I18n.T("按住 ", "Hold ") + KeyLabel(s.TimeScaleKey1) + " / " + KeyLabel(s.TimeScaleKey2));
         v = DrawSliderCol3(R, c2, y2, I18n.T("时间加速1", "TimeScale1"), s.TimeScale1, 0.1f, 50f, "F1", key: "TimeScale1");
         if (v != s.TimeScale1) { s.TimeScale1 = v; changed = true; }
         y2 += ROW_ADV;

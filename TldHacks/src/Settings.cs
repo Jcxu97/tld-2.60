@@ -1162,7 +1162,8 @@ internal class TldHacksSettings : JsonModSettings
     public bool MapM_VistaNoPolaroid = false;
     [Name("动物尸体显示在地图上")]
     public bool MapM_CorpseOnMap = false;
-    [Name("采完的植物图标自动消失")]
+    [Name("采完的资源图标自动消失")]
+    [Description("打开地图时，隐藏已采完的植物和动物尸体、已搜空的容器和人类尸体，以及已拆解的树枝图标。")]
     public bool MapM_HideHarvested = false;
     [Name("地堡全换成完整版(随机类型)")]
     public bool MapM_FillEmptyBunkers = false;

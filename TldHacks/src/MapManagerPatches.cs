@@ -297,6 +297,31 @@ internal static class MapMHarvest
         else md.ShowOnMap(false);
     }
 
+    private static bool LootGone(MapDetail md)
+    {
+        string sprite = md.m_SpriteName;
+        switch (sprite)
+        {
+            case "icoMap_corpse":
+            case "icoMap_container":
+            case "ico_Radial_pack":
+                var container = md.GetComponent<Container>();
+                return container != null && container.IsInspected() && container.IsEmpty()
+                    && (container.m_GearToInstantiate?.Count ?? 0) == 0;
+            case "icoMap_limb":
+                // 拆完的树枝会关闭自身。父物体暂时不活动时不移除图标。
+                return !md.gameObject.activeSelf && md.GetComponent<BreakDown>() != null;
+        }
+
+        if (sprite == null || !sprite.EndsWith("Carcass", StringComparison.Ordinal)) return false;
+        var body = md.GetComponentInChildren<BodyHarvest>(true);
+        if (body == null || !string.IsNullOrEmpty(body.m_MissionIdSerialized)) return false;
+        var ai = body.GetComponentInParent<BaseAi>();
+        return (ai == null || ai.GetAiMode() == AiMode.Dead)
+            && body.m_MeatAvailableKG.ToQuantity(1f) <= 0.001f
+            && body.m_HideAvailableUnits <= 0 && body.m_GutAvailableUnits <= 0;
+    }
+
     internal static void Cleanup(Panel_Map panel)
     {
         try
@@ -308,7 +333,7 @@ internal static class MapMHarvest
             for (int i = 0; i < all.Count; i++)
             {
                 var md = all[i];
-                if (md != null && md.m_IsSurveyed && AllHarvested(md)) hit.Add(md);
+                if (md != null && md.m_IsSurveyed && (AllHarvested(md) || LootGone(md))) hit.Add(md);
             }
             foreach (var md in hit) panel.RemoveMapDetailFromMap(md, 0f);
             if (hit.Count > 0) panel.RefreshIconVisibility();
