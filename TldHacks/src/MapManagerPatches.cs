@@ -1,4 +1,4 @@
-﻿#if !STORY_EDITION
+#if !STORY_EDITION
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -67,7 +67,8 @@ internal static class Patch_MapM_MapEnable
 {
     private static void Postfix(Panel_Map __instance, bool enable)
     {
-        if (!enable || __instance == null) return;
+        if (!enable) { MapMHarvest.Restore(); return; }
+        if (__instance == null) return;
         var s = ModMain.Settings;
         try
         {
@@ -262,7 +263,7 @@ internal static class Patch_MapM_CorpseDestroy
 internal static class MapMHarvest
 {
     // 照原 mod:组里每棵要么采过要么没激活,就算采完。两组(自身的、共用图标的)任一组满足即可
-    internal static bool AllHarvested(MapDetail md, bool sharedToo = true)
+    private static bool AllHarvested(MapDetail md)
     {
         var arr = md.m_HarvestablesForMapVisibility;
         if (arr != null && arr.Length > 0)
@@ -271,14 +272,16 @@ internal static class MapMHarvest
             for (int i = 0; i < arr.Length && all; i++) Check(arr[i], ref any, ref all);
             if (any && all) return true;
         }
-        var list = sharedToo ? md.m_HarvestablesSharingIcon : null;
+        var list = md.m_HarvestablesSharingIcon;
         if (list != null && list.Count > 0)
         {
             bool any = false, all = true;
             for (int i = 0; i < list.Count && all; i++) Check(list[i], ref any, ref all);
             if (any && all) return true;
         }
-        return false;
+        if ((arr?.Length ?? 0) != 0 || (list?.Count ?? 0) != 0) return false;
+        var single = md.GetComponentInParent<Harvestable>();
+        return single != null && single.m_Harvested;
     }
 
     private static void Check(Harvestable h, ref bool any, ref bool all)
@@ -287,14 +290,6 @@ internal static class MapMHarvest
         any = true;
         var go = h.gameObject;
         if (!h.m_Harvested && go != null && go.activeInHierarchy) all = false;
-    }
-
-    internal static void Remove(MapDetail md, float delayHours, bool sharedToo = true)
-    {
-        if (md == null || MapM.Loading() || !AllHarvested(md, sharedToo)) return;
-        var panel = InterfaceManager.GetPanel<Panel_Map>();
-        if (panel != null) { panel.RemoveMapDetailFromMap(md, delayHours); panel.RefreshIconVisibility(); }
-        else md.ShowOnMap(false);
     }
 
     private static bool LootGone(MapDetail md)
@@ -313,7 +308,7 @@ internal static class MapMHarvest
                 return !md.gameObject.activeSelf && md.GetComponent<BreakDown>() != null;
         }
 
-        if (sprite == null || !sprite.EndsWith("Carcass", StringComparison.Ordinal)) return false;
+        if (!IsCarcass(md)) return false;
         var body = md.GetComponentInChildren<BodyHarvest>(true);
         if (body == null || !string.IsNullOrEmpty(body.m_MissionIdSerialized)) return false;
         var ai = body.GetComponentInParent<BaseAi>();
@@ -322,41 +317,65 @@ internal static class MapMHarvest
             && body.m_HideAvailableUnits <= 0 && body.m_GutAvailableUnits <= 0;
     }
 
+    private static bool IsCarcass(MapDetail md) =>
+        md.m_SpriteName?.EndsWith("Carcass", StringComparison.Ordinal) == true ||
+        (md.m_SpriteName == "ico_knife" && md.gameObject.name.StartsWith("GEAR_OrcaCarcass", StringComparison.Ordinal));
+
+    // 地图元素还要写入存档。只隐藏本次打开地图时已经存在的图标，关图后交还给原版。
+    private static readonly List<GameObject> Hidden = new();
+
+    internal static bool Restore()
+    {
+        foreach (var go in Hidden)
+            if (go != null) go.SetActive(true);
+        Hidden.Clear();
+        return true;
+    }
+
     internal static void Cleanup(Panel_Map panel)
     {
         try
         {
             if (MapM.Loading()) return;
             var all = MapDetailManager.s_MapDetails;
-            if (all == null) return;
-            var hit = new List<MapDetail>();
+            var region = panel.GetMapNameOfCurrentScene();
+            if (all == null || !panel.m_MapElementData.TryGetValue(region, out var elements)) return;
+            var gone = new Dictionary<string, List<Vector3>>();
             for (int i = 0; i < all.Count; i++)
             {
                 var md = all[i];
-                if (md != null && md.m_IsSurveyed && (AllHarvested(md) || LootGone(md))) hit.Add(md);
+                if (md == null || md.m_LocID == null || (!md.m_IsSurveyed && !md.m_IsUnlocked && !IsCarcass(md))) continue;
+                if (!AllHarvested(md) && !LootGone(md)) continue;
+                if (!gone.TryGetValue(md.m_LocID, out var positions)) gone[md.m_LocID] = positions = new();
+                positions.Add(md.GetWorldPosition());
             }
-            foreach (var md in hit) panel.RemoveMapDetailFromMap(md, 0f);
-            if (hit.Count > 0) panel.RefreshIconVisibility();
+            for (int i = 0; i < elements.Count; i++)
+            {
+                var e = elements[i];
+                if (e?.m_LocationNameLocID == null || !gone.TryGetValue(e.m_LocationNameLocID, out var positions)) continue;
+                foreach (var pos in positions)
+                {
+                    if (!panel.MapDataIsMatch(e, e.m_LocationNameLocID, pos, region)) continue;
+                    var icon = panel.GetMapIconFromMapElement(e);
+                    if (icon != null && icon.gameObject.activeSelf)
+                    {
+                        Hidden.Add(icon.gameObject);
+                        icon.gameObject.SetActive(false);
+                    }
+                    break;
+                }
+            }
         }
         catch (Exception ex) { ModMain.Log?.Warning($"[MapM] harvest cleanup {ex.Message}"); }
     }
-}
 
-internal static class Patch_MapM_DetailSurveyed
-{
-    private static void Postfix(MapDetail __instance)
+    private static void Postfix(Panel_Map __instance)
     {
-        try { if (__instance != null && __instance.m_IsSurveyed) MapMHarvest.Remove(__instance, 0.5f); } catch { }
+        foreach (var go in Hidden)
+            if (go != null && go.activeSelf) go.SetActive(false);
     }
 }
 
-internal static class Patch_MapM_DetailUnlock
-{
-    private static void Postfix(MapDetail __instance)
-    {
-        try { if (__instance != null && __instance.m_IsUnlocked) MapMHarvest.Remove(__instance, 0.5f, false); } catch { }
-    }
-}
 // 每个地堡都换成 A~F 六种完整版里随机一种。有的难度给的内部全是空版(一两件东西),完整版(五十件起)不在清单里,
 // 所以照空版复制一份、场景换成完整版(两种版本进门点名字一样)。先六种各一个再重复;按这个档原版的分配结果定种子,
 // 同一个档每次读档一样,不同档不一样。存档里写回原版的名字,关掉开关或删 mod 存档照旧能读。
