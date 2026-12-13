@@ -427,8 +427,16 @@ internal static class Patch_Carcass_Calorie
 
 internal static class Patch_Carcass_Scent
 {
-    internal static void Postfix(ref float __result)
+    internal static void Postfix(Inventory __instance, ref float __result)
     {
+#if !STORY_EDITION && !EP5_EDITION
+        // HUD 和动物都取背包基础值加额外气味。原版的抑制标志会写入存档，不能拿来计时。
+        if (QuickActions.ScentCleared)
+        {
+            __result = -__instance.m_TotalScentIntensity;
+            return;
+        }
+#endif
         if (CheatState.World_CarcassMoving && CarcassMovingState.IsCarrying)
             __result += 33f;
     }

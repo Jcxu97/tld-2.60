@@ -669,7 +669,11 @@ internal static class DynamicPatch
         Spec(typeof(PlayerManager), "CalculateModifiedCalorieBurnRate", typeof(Patch_Carcass_Calorie),
             null, "Postfix", () => CheatState.World_CarcassMoving || CheatState.TechBackpack || CheatState.InfiniteCarry, null, OneFloat),
         Spec(typeof(Inventory), "GetExtraScentIntensity", typeof(Patch_Carcass_Scent),
-            null, "Postfix", () => CheatState.World_CarcassMoving),
+            null, "Postfix", () => CheatState.World_CarcassMoving
+#if !STORY_EDITION && !EP5_EDITION
+                || QuickActions.ScentCleared
+#endif
+            ),
         Spec(typeof(RopeClimbPoint), "OnRopeTransition", typeof(Patch_Carcass_RopeDrop),
             null, "Postfix", () => CheatState.World_CarcassMoving, null, OneBool),
 
