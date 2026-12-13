@@ -186,9 +186,9 @@ internal static class AffixStore
 		}
 	}
 
-	internal static void Forget(string guid, GearItem replacement)
+	internal static void Forget(string guid, GearItem replacement = null)
 	{
-		if (!string.IsNullOrEmpty(guid) && guid != KeyOf(replacement, false) && rolls.Remove(guid))
+		if (loaded && !string.IsNullOrEmpty(guid) && (replacement == null || guid != KeyOf(replacement, false)) && rolls.Remove(guid))
 			dirty = true;
 	}
 

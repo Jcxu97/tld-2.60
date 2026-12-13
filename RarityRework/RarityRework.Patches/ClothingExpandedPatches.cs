@@ -41,7 +41,24 @@ internal static class ClothingExpandedPatches
 		// All six actions start by reading the selected GearItem, before the progress bar can change the UI.
 		var code = new List<CodeInstruction>(instructions);
 		code.Insert(1, CodeInstruction.Call(typeof(ClothingExpandedPatches), nameof(Remember)));
+		// Attach actions select an accessory by instance, then discard it by name. Consume that instance and retire its roll.
+		var remove = AccessTools.Method(typeof(Inventory), nameof(Inventory.RemoveGearFromInventory));
+		for (int i = code.Count - 1; i >= 3; i--)
+		{
+			if (!code[i].Calls(remove)) continue;
+			code.RemoveRange(i - 3, 4);
+			code.Insert(i - 3, CodeInstruction.Call(typeof(ClothingExpandedPatches), nameof(ConsumeAccessory)));
+		}
 		return code;
+	}
+
+	private static void ConsumeAccessory(Inventory inventory, GearItem accessory)
+	{
+		if (accessory == null || !accessory.m_InPlayerInventory) return;
+		string guid = ObjectGuid.MaybeGetGuidFromGameObject(accessory.gameObject);
+		inventory.DestroyGear(accessory);
+		if (accessory == null || !accessory.m_InPlayerInventory)
+			AffixStore.Forget(guid);
 	}
 
 	private static GearItem Remember(GearItem item)
