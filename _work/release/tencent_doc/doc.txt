@@ -1,4 +1,4 @@
-当前网盘上是 TldHacks V13.2，适配游戏 2.61 版（12 月 9 日的铁路更新）。下载、安装、功能、按键都在这一份文档里。
+当前网盘上是 TldHacks V14，适配游戏 2.61 版（12 月 9 日的铁路更新）。下载、安装、功能、按键都在这一份文档里。
 找某个 mod 或某个按键，按 Ctrl+F 搜名字最快。电脑上点页面左边的“大纲”，能直接跳到各章。
 ! 嫌麻烦、装不上、装完进不去游戏的，直接找群主远程安装，30 元一次，见第一章。
 
@@ -39,9 +39,9 @@
 剧情包和沙盒包各装各的，互不影响，可以都装。
 装 mod 之前，先装网盘根目录的 .NET 运行库（前置！必须下载安装！Downloading the. NETRuntime.exe），装过就跳过。
 | 包 | 里面有什么 | 适合谁 | 在网盘哪里 |
-| 最小包 | TldHacks 修改器、SCPlusFix++ 自定义安全屋，和它们要用的几个前置 | 只要修改器菜单，别的 mod 自己配 | 1_TldHacks-v13.2最小安装包_只有修改器 文件夹里的 TldHacks-v13.2-最小安装包_只带修改mod！解压到游戏根目录.zip |
-| 完整版 | TldHacks 加十几个常用 mod 和它们要用的前置，建造、摆放、存档、雷达、更多地堡这些（见第六章） | 想一次装好，开箱就能玩 | 1_TldHacks-v13.2完整版_带其他mods例如地图 文件夹，四个分卷 材质包备份.001 到 .004 |
-| 终极版 | 群主自己在玩的整套，游戏 Mods 文件夹里在用的 mod 全都在。食物、衣服、装饰、配方、材质（TheLongDevelopment）这些完整版没带的也有，别的 mod 的设置是群主调好的，TldHacks 修改器是默认设置 | 想要群主同款 | 2_TldHacks-v13.2终极版_更多MOD食物衣服_适配最新铁路DLC 文件夹，182 个分卷 终极版材质包备份.001 到 .182 |
+| 最小包 | TldHacks 修改器、SCPlusFix++ 自定义安全屋，和它们要用的几个前置 | 只要修改器菜单，别的 mod 自己配 | 1_TldHacks-v14最小安装包_只有修改器 文件夹里的 TldHacks-v14-最小安装包_只带修改mod！解压到游戏根目录.zip |
+| 完整版 | TldHacks 加十几个常用 mod 和它们要用的前置，建造、摆放、存档、雷达、更多地堡这些（见第六章） | 想一次装好，开箱就能玩 | 1_TldHacks-v14完整版_带其他mods例如地图 文件夹，四个分卷 材质包备份.001 到 .004 |
+| 终极版 | 群主自己在玩的整套，游戏 Mods 文件夹里在用的 mod 全都在。食物、衣服、装饰、配方、材质（TheLongDevelopment）这些完整版没带的也有，别的 mod 的设置是群主调好的，TldHacks 修改器是默认设置 | 想要群主同款 | 2_TldHacks-v14终极版_更多MOD食物衣服_适配最新铁路DLC 文件夹，181 个分卷 终极版材质包备份.001 到 .181 |
 | 剧情包 | 剧情模式专用的 TldHacks 和 mod 加载器，第 1 到 4 章一个包，第 5 章一个包 | 玩剧情模式 | 4_The Long dark 故事剧情模式_可能有bug没测试 文件夹 |
 | 选装 mod | 单个功能的 mod | 只想加某一个功能 | 3_功能mods 选装 文件夹 |
 ### 选装 mod
@@ -62,19 +62,19 @@
 游戏根目录就是有 tld.exe 的那个文件夹。在 Steam 库里右键 The Long Dark，管理，浏览本地文件，打开的就是。
 Steam 默认在 D:\Steam\steamapps\common\TheLongDark\（或 C 盘，看你 Steam 装在哪）。
 ### 最小包
-+ 解压 TldHacks-v13.2-最小安装包_只带修改mod！解压到游戏根目录.zip，里面是 winhttp.dll、MelonLoader、Mods 三样。
-+ 把这三样拖进游戏根目录，和 tld.exe 同一层，提示重名就选覆盖。
++ 解压 TldHacks-v14-最小安装包_只带修改mod！解压到游戏根目录.zip，里面是 winhttp.dll、MelonLoader、Mods、Plugins、UserData 五样。
++ 把这五样拖进游戏根目录，和 tld.exe 同一层，提示重名就选覆盖。
 + 以前单独装过被整合的 mod，或者装过别人整合包的，按第四章跑一次 bat。
 + 启动游戏，进存档后按 Tab 打开 TldHacks 菜单。
 ### 完整版
 + 下载完整版文件夹里的四个分卷 材质包备份.001、.002、.003、.004，放在同一个文件夹里。四个缺一个都会报“无法打开为压缩文件”。
 + 右键 材质包备份.001，用 7-Zip 打开，输入密码 tld2026。只点 .001 就行，它会自动把四个分卷合起来。
-+ 解压出来是一个长名字的文件夹。打开它，把里面的 winhttp.dll、MelonLoader、Mods 三样拖进游戏根目录，选覆盖。拖的是里面的东西，不要把那个长名字文件夹本身拖进去。
++ 解压出来是一个长名字的文件夹。打开它，把里面的 winhttp.dll、MelonLoader、Mods、Plugins、UserData 五样拖进游戏根目录，选覆盖。拖的是里面的东西，不要把那个长名字文件夹本身拖进去。
 + 进游戏根目录的 Mods 文件夹，双击 disable_integrated_mods.bat（见第四章）。
 + 启动游戏，进存档后按 Tab 打开 TldHacks 菜单。
 要改按键和其他设置，进游戏后在 Mod Settings 里改。包里带的是我自己的 mod 设置，大家按自己的习惯重新设一遍。
 ### 终极版 - 找群主远程才能解锁
-+ 下载终极版文件夹里的全部 182 个分卷 终极版材质包备份.001 到 .182，放在同一个文件夹里，缺一个都解不开。
++ 下载终极版文件夹里的全部 181 个分卷 终极版材质包备份.001 到 .181，放在同一个文件夹里，缺一个都解不开。
 + 右键 终极版材质包备份.001，用 7-Zip 打开，输入密码 tld2026。只点 .001 就行，它会自动把后面的分卷接上。
 + 把解压出来的 winhttp.dll、MelonLoader、Mods、UserData、UserLibs、Plugins 全部放进游戏根目录，直接和 tld.exe 同一层，不要多套一层文件夹。有重名就覆盖。
 + 启动游戏。第一次启动会多等一会儿，黑框里刷字是正常的。
@@ -116,7 +116,7 @@ TldHacks 是内置修改器，三个沙盒包都带，用在沙盒模式。剧�
 | 一键拿走附近的东西 | 主页的一键搜刮 | 一键搜刮（完整版默认鼠标侧键 Mouse4）、立即搜刮、采集全图尸体、采集全图植物 |
 | 清空整张地图 | 存档修改的清图 & 任务 | 一键清图把当前地图上散落的物品和容器里的东西一次收进背包。清任务物品慎用，可能卡住任务。完成DLC任务一次做完三个外域传说任务，任务奖励发任务路线上的装备 |
 | 技能、勋章、食谱 | 存档修改 | 技能全部满级，一键解锁勋章，食谱全部解锁（含 DLC）。勋章的启用和加成数值在勋章卡里改 |
-| 修东西、清负面 | 存档修改的一次性操作 | 清除所有负面、修复手持、修复背包、恢复全部耐久、全开地图、恢复火堆 |
+| 修东西、清负面 | 存档修改的一次性操作 | 清除所有负面、修复手持、修复背包、恢复全部耐久、全开地图、恢复火堆、消除气味（人物气味归零 60 秒，读档或切换场景会提前结束，主页的一次性操作里也有） |
 | 秒采集、秒拆解 | 主页的快速操作 | 快速拆解、操作加速、快速搜刮 |
 | 烤肉不用守着 | 主页的快速操作 | 丢地烹饪，生肉生鱼丢在点着的火堆或炉子旁边 2 米内，按原版烹饪时间自己变成热的熟肉。熟了还放在火边太久会烤焦，离开场景再回来照样计时 |
 | 免费制作和修理 | 主页的制作 & 修理 | 免费制作、快速制作（工作台家具这类分段计时的也一次做完）、免费修理、随地制作 |
@@ -169,7 +169,7 @@ TldHacks 是内置修改器，三个沙盒包都带，用在沙盒模式。剧�
 | ImprovedFirstAidPanel | 急救面板更清楚好用 |
 | BricklayersDoorFix、RavineBridgeFix | 原版 bug 修复 |
 | DeveloperConsole | 开发者控制台，F2 打开。TldHacks 的 F1 飞行要靠它 |
-| ItemPicker | 完整版里默认停用，放在 Mods\_disabled 里，想用就挪回 Mods。终极版里直接启用，用它自己的默认设置 |
+| ItemPicker | V14 起只有终极版带，直接启用，用它自己的默认设置 |
 | 前置（别删） | ModSettings、ModData、ModComponent、ComplexLogger、AudioManager、AfflictionComponent、ExamineActionsAPI、KeyboardUtilities。这些是别的 mod 要用的库，删了别的 mod 会报错或失效 |
 ### 终极版多出来的 mod
 终极版有完整版的所有 mod，ItemPicker 直接启用，用它自己的默认设置（按一下左 Alt 把身边 2 米内的树枝和石块一次捡起来）。下面是多出来的（按字母排），每个的设置都能在 Mod Settings 里改。
@@ -403,7 +403,7 @@ Architect、PlacingAnywhere、PerfectPlacement、BlueprintCleaner、MotionTracke
 | PrepperCache | 新的世界地图上有的点越界报错，所有地堡标记都不显示。现在跳过出错的点 |
 | CampingTools | 原来的 2.2.1 本身就是坏的，换成 2.2.3，配上汉化 |
 | TheLongDevelopment、PredatorSpawnSelector | 游戏删了原来的刷怪表，两个都修好了。PredatorSpawnSelector 保留汉化版 1.3.1，TheLongDevelopment 会补上空的刷怪列表 |
-| ItemPicker | 按交互键报错，已修（完整版里默认停用） |
+| ItemPicker | 按交互键报错，已修（V14 起只在终极版里） |
 | ItemRarities | 检查物品界面报错。修好后换成了 RarityRework |
 | PerfectPlacement 0.39.1 | 新加进完整版和终极版。修了两处新版报错，149 条文字汉化，默认键 F1 改成 F7、F5 改成 F11，避开 TldHacks 飞行和 SaveManager 存档 |
 | TldHacks、MoreBunkers、SCPlusFix++、TraderMoving | 我们自己的 mod，都适配了新版 |
