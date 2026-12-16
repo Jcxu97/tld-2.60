@@ -31,13 +31,21 @@ internal static class AnomalyPatches
 
 	private static float lastShot = -999f;
 
-	private static float freeFuelUntil;
+	private static readonly Queue<(int Frame, Vector3 Origin, Vector3 Forward, float Damage, bool Thunder)> pendingShots = new();
+	private static int lastGunFrame = -1;
+	private static IntPtr lastGun;
+
+	private static Fire freeFuelFire;
+
+	private static GameObject freeMaterial;
 
 	private static bool aimFlagsSet;
 
 	private static bool[] savedAimFlags;
 
-	private static bool carryRaised;
+	private static int burdenCount;
+
+	private static Encumber carryOwner;
 
 	private static long burdenUnits;
 
@@ -53,8 +61,6 @@ internal static class AnomalyPatches
 	private const float Lit = -1f;
 
 	private static bool active;
-
-	private static bool consumingPhoenix;
 
 	private static readonly Dictionary<IntPtr, float> lastDose = new Dictionary<IntPtr, float>();
 
@@ -73,16 +79,30 @@ internal static class AnomalyPatches
 		harmony = h;
 	}
 
+	internal static void ClearSceneActions()
+	{
+		pendingShots.Clear();
+		lastGunFrame = -1;
+		lastGun = IntPtr.Zero;
+		quiverArrows.Clear();
+		eternalFires.Clear();
+		lastDose.Clear();
+		ripostedAi = IntPtr.Zero;
+		freeFuelFire = null;
+		freeMaterial = null;
+	}
+
 	internal static void Reset()
 	{
+		ClearSceneActions();
 		wardHeaters.Clear();
-		eternalFires.Clear();
 		active = false;
-		freeFuelUntil = 0f;
-		lastDose.Clear();
+		lastShot = -999f;
+		nextRefresh = 0f;
 		SetAimFlags(false);
 		held.Clear();
 		worn.Clear();
+		burdenCount = 0;
 		carried.Clear();
 		afterglowUntil = 0;
 	}
@@ -117,14 +137,12 @@ internal static class AnomalyPatches
 				Patch(typeof(GunItem), "RemoveNextFromClip", null, nameof(VoidClipPrefix), nameof(VoidClipPostfix));
 				break;
 			case "homing":
+			case "execute":
 				Patch(typeof(ArrowItem), "Fire", null, null, nameof(ArrowFired));
 				break;
 			case "quiver":
 				Patch(typeof(ArrowItem), "Fire", null, null, nameof(ArrowFired));
 				Patch(typeof(ArrowItem), "LateUpdate", null, null, nameof(QuiverLateUpdate));
-				break;
-			case "execute":
-				Patch(typeof(BaseAi), "ApplyDamage", new[] { typeof(float), typeof(float), typeof(DamageSource), typeof(string) }, nameof(ExecutePrefix), null);
 				break;
 			case "masterkey":
 				Patch(typeof(LockedInteraction), "IsLocked", null, null, nameof(LockedPostfix));
@@ -134,7 +152,7 @@ internal static class AnomalyPatches
 				Patch(typeof(FireManager), "CalculateFireStartSuccess", null, null, nameof(FireSuccessPostfix));
 				break;
 			case "eternal":
-				Patch(typeof(FireManager), "PlayerStartFire", null, nameof(StartFirePrefix), null);
+				Patch(typeof(FireManager), "PlayerStartFire", null, nameof(StartFirePrefix), null, nameof(MaterialFinalizer));
 				Patch(typeof(Fire), "FireShouldBlowOutFromWind", null, null, nameof(WindPostfix));
 				Patch(typeof(Fire), "Update", null, nameof(EternalPrefix), nameof(EternalPostfix));
 				break;
@@ -159,9 +177,9 @@ internal static class AnomalyPatches
 				Patch(typeof(Condition), "PlayerDeath", null, nameof(PhoenixDeathPrefix), null);
 				break;
 			case "nofuel":
-				Patch(typeof(FireManager), "PlayerStartFire", null, nameof(StartFirePrefix), null);
+				Patch(typeof(FireManager), "PlayerStartFire", null, nameof(StartFirePrefix), null, nameof(MaterialFinalizer));
 				Patch(typeof(PlayerManager), "ConsumeUnitFromInventory", null, nameof(ConsumePrefix), null);
-				Patch(typeof(FireManager), "ExitFireStarting", null, null, nameof(ExitFirePostfix));
+				Patch(typeof(Fire), "ExitFireStarting", null, nameof(ExitFirePrefix), null, nameof(MaterialFinalizer));
 				break;
 			case "anywhere":
 				Patch(typeof(InputManager), "CanStartFireIndoors", null, nameof(IndoorsPrefix), null);
@@ -209,7 +227,7 @@ internal static class AnomalyPatches
 		Patch(typeof(Condition), "AddHealthWithNoHudNotification", null, nameof(HealthNoHudPrefix), null);
 	}
 
-	private static void Patch(Type type, string method, Type[] args, string prefix, string postfix)
+	private static void Patch(Type type, string method, Type[] args, string prefix, string postfix, string finalizer = null)
 	{
 		string key = $"{type.Name}.{method}({args?.Length})|{prefix}|{postfix}";
 		if (!hooked.Add(key))
@@ -220,7 +238,8 @@ internal static class AnomalyPatches
 		{
 			var target = AccessTools.Method(type, method, args);
 			harmony.Patch(target, prefix == null ? null : new HarmonyMethod(typeof(AnomalyPatches), prefix),
-				postfix == null ? null : new HarmonyMethod(typeof(AnomalyPatches), postfix));
+				postfix == null ? null : new HarmonyMethod(typeof(AnomalyPatches), postfix),
+				finalizer: finalizer == null ? null : new HarmonyMethod(typeof(AnomalyPatches), finalizer));
 		}
 		catch (Exception e)
 		{
@@ -237,6 +256,22 @@ internal static class AnomalyPatches
 
 	internal static void Tick()
 	{
+		if (pendingShots.Count != 0)
+		{
+			if (!AffixStore.Enabled || GameManager.IsMainMenuActive() || GameManager.IsEmptySceneActive()
+				|| InterfaceManager.IsPanelEnabled<Panel_Loading>())
+				pendingShots.Clear();
+			while (pendingShots.TryPeek(out var shot) && shot.Frame != Time.frameCount)
+			{
+				pendingShots.Dequeue();
+				try
+				{
+					if (shot.Damage > 0f) HomingHit(shot.Origin, shot.Forward, shot.Damage);
+					if (shot.Thunder) ScarePredators(shot.Origin, 100f);
+				}
+				catch (Exception ex) { MelonLogger.Warning($"[RarityRework] Shot effect: {ex}"); }
+			}
+		}
 		if (!active || Time.unscaledTime < nextRefresh)
 		{
 			return;
@@ -245,7 +280,7 @@ internal static class AnomalyPatches
 		Refresh();
 		GearItem hand = Hand;
 		GunItem gun = hand?.m_GunItem;
-		if (gun != null && held.Contains("voidclip") && gun.NumRoundsInClip() == 0 && gun.m_ClipSize > 0)
+		if (gun != null && held.Contains("voidclip") && !gun.IsSwappingAmmo && gun.NumRoundsInClip() == 0 && gun.m_ClipSize > 0)
 		{
 			gun.m_SpentCasingsInClip = 0;
 			gun.AddRoundsToClip(gun.m_ClipSize - gun.m_Clip.Count, 100);
@@ -298,6 +333,7 @@ internal static class AnomalyPatches
 	{
 		held.Clear();
 		worn.Clear();
+		burdenCount = 0;
 		carried.Clear();
 		Inventory inv = GameManager.IsMainMenuActive() ? null : GameManager.GetInventoryComponent();
 		if (inv == null || inv.m_Items == null)
@@ -320,6 +356,7 @@ internal static class AnomalyPatches
 			else if (gi.m_ClothingItem.IsWearing())
 			{
 				AddAll(worn, r);
+				if (r.Has("burden")) burdenCount++;
 			}
 		}
 	}
@@ -363,6 +400,13 @@ internal static class AnomalyPatches
 		aimFlagsSet = on;
 	}
 
+	private static bool LiveAnimal(BaseAi ai)
+	{
+		return ai != null && ai.isActiveAndEnabled && ai.m_StartHasBeenCalled && !ai.m_Imposter
+			&& ai.m_AiType != AiType.Human && ai.m_CurrentHP > 0f
+			&& ai.m_CurrentMode is not (AiMode.None or AiMode.Disabled or AiMode.Dead or AiMode.Struggle or AiMode.ScriptedSequence);
+	}
+
 	private static void ScarePredators(Vector3 center, float range, Vector3 forward = default, float minDot = -2f)
 	{
 		var ais = BaseAiManager.m_BaseAis;
@@ -374,11 +418,11 @@ internal static class AnomalyPatches
 		for (int i = 0; i < ais.Count; i++)
 		{
 			BaseAi ai = ais[i];
-			if (ai == null || ai.m_AiSubType is not (AiSubType.Wolf or AiSubType.Bear or AiSubType.Cougar))
+			if (!LiveAnimal(ai) || ai.m_AiSubType is not (AiSubType.Wolf or AiSubType.Bear or AiSubType.Cougar))
 			{
 				continue;
 			}
-			if (ai.m_CurrentMode is AiMode.Dead or AiMode.Flee or AiMode.Sleep or AiMode.Struggle or AiMode.Stunned or AiMode.ScriptedSequence)
+			if (ai.m_CurrentMode is AiMode.Flee or AiMode.Sleep or AiMode.Stunned)
 			{
 				continue;
 			}
@@ -391,53 +435,52 @@ internal static class AnomalyPatches
 		}
 	}
 
-	private static void HomingHit(float damage)
+	// Damage can change AI state or kill the target. Leave the firing callback first and keep no Unity objects.
+	private static void QueueShot(float damage, bool thunder)
 	{
+		if (!float.IsFinite(damage) || damage <= 0f) damage = 0f;
+		if (damage == 0f && !thunder) return;
 		vp_FPSCamera cam = GameManager.GetVpFPSCamera();
+		if (cam == null) return;
+		var view = cam.transform;
+		pendingShots.Enqueue((Time.frameCount, view.position, view.forward, damage, thunder));
+	}
+
+	private static void HomingHit(Vector3 pos, Vector3 forward, float damage)
+	{
 		var ais = BaseAiManager.m_BaseAis;
-		if (cam == null || ais == null || damage <= 0f)
-		{
-			return;
-		}
-		Vector3 pos = cam.transform.position;
-		Vector3 forward = cam.transform.forward;
+		if (ais == null) return;
 		BaseAi best = null;
 		float bestDist = 200f;
 		for (int i = 0; i < ais.Count; i++)
 		{
 			BaseAi ai = ais[i];
-			if (ai == null || !ai.gameObject.activeSelf || ai.m_CurrentHP <= 0f)
+			if (!LiveAnimal(ai))
 			{
 				continue;
 			}
 			Vector3 to = ai.transform.position - pos;
 			float dist = to.magnitude;
-			if (dist < 0.01f || dist > bestDist || Vector3.Dot(forward, to / dist) < 0.5f)
+			if (!float.IsFinite(dist) || dist < 0.01f || dist > bestDist || Vector3.Dot(forward, to / dist) < 0.5f)
 			{
 				continue;
 			}
 			bestDist = dist;
 			best = ai;
 		}
-		best?.ApplyDamage(damage, 0f, DamageSource.Player, "");
+		// The game's three-argument entry dispatches the virtual overload with zero bleed time.
+		if (best != null) best.ApplyDamage(damage, DamageSource.Player, "");
 	}
 
-	internal static void OnGunFired(GunItem gun, float damage)
+	internal static void OnGunFired(GunItem gun, ItemRoll r, float damage)
 	{
 		lastShot = Time.time;
-		ItemRoll r = AffixStore.Get(gun.m_GearItem);
-		if (r?.x == null)
-		{
-			return;
-		}
-		if (r.Has("thunder"))
-		{
-			ScarePredators(GameManager.GetPlayerTransform().position, 100f);
-		}
-		if (r.Has("homing"))
-		{
-			HomingHit(damage);
-		}
+		if (r?.x == null) return;
+		// The shooter calls Fired for every pellet in one synchronous loop.
+		if (lastGunFrame == Time.frameCount && lastGun == gun.Pointer) return;
+		lastGunFrame = Time.frameCount;
+		lastGun = gun.Pointer;
+		QueueShot(r.Has("homing") ? damage : 0f, r.Has("thunder"));
 	}
 
 	private static void ArrowFired(ArrowItem __instance, float bowDamageMultiplier)
@@ -448,12 +491,17 @@ internal static class AnomalyPatches
 		{
 			return;
 		}
-		if (r.Has("homing"))
+		// Fire resets this multiplier on each release. Keep the effect on this arrow even after a gear switch.
+		float damage = __instance.m_VictimDamage * bowDamageMultiplier;
+		if (r.Has("execute") && damage > 0f && __instance.m_VictimDamage > 0f)
 		{
-			HomingHit(__instance.m_VictimDamage * bowDamageMultiplier);
+			damage = 9999f;
+			__instance.m_BowDamageMultiplier = damage / __instance.m_VictimDamage;
 		}
+		if (r.Has("homing")) QueueShot(damage, false);
+		if (!r.Has("quiver")) return;
 		GearItem arrow = __instance.GetComponent<GearItem>();
-		if (r.Has("quiver") && arrow != null)
+		if (arrow != null)
 		{
 			GameManager.GetPlayerManagerComponent().InstantiateItemInPlayerInventory(arrow.name.Replace("(Clone)", "").Trim(), 1, 1f, PlayerManager.InventoryInstantiateFlags.None);
 			quiverArrows[__instance.Pointer] = Time.time;
@@ -480,27 +528,20 @@ internal static class AnomalyPatches
 
 	private static bool VoidClipPrefix(GunItem __instance)
 	{
-		return !Has(__instance.m_GearItem, "voidclip");
+		// UnloadPreviousAmmoType returns film until the clip is empty. It must make progress.
+		return __instance.IsSwappingAmmo || !Has(__instance.m_GearItem, "voidclip");
 	}
 
 	// The double-barrel shotgun counts a spent casing per shot here. The clip did not shrink, so keep casings within the free slots.
 	private static void VoidClipPostfix(GunItem __instance)
 	{
-		if (Has(__instance.m_GearItem, "voidclip"))
+		if (!__instance.IsSwappingAmmo && Has(__instance.m_GearItem, "voidclip"))
 		{
 			int free = __instance.m_ClipSize - __instance.m_Clip.Count;
 			if (__instance.m_SpentCasingsInClip > free)
 			{
 				__instance.m_SpentCasingsInClip = Math.Max(0, free);
 			}
-		}
-	}
-
-	private static void ExecutePrefix(ref float damage)
-	{
-		if (damage > 0f && Has(Hand, "execute"))
-		{
-			damage = 9999f;
 		}
 	}
 
@@ -534,18 +575,21 @@ internal static class AnomalyPatches
 		}
 	}
 
-	// ponytail: the game may use up tinder and fuel after the attempt, not at the start, so free use lasts 60 s from the start.
-	// Ending it on Panel_FireStart.NotifyDoneStartingFire would be tighter.
-	private static void StartFirePrefix(Fire fire, FireStarterItem starter)
+	// 2.61 consumes tinder here, then fuel in Fire.ExitFireStarting (which can run inside PlayerStartFire).
+	private static void StartFirePrefix(Fire fire, FireStarterItem starter, FuelSourceItem tinder, out GameObject __state)
 	{
-		ItemRoll r = AffixStore.Get(starter?.GetComponent<GearItem>());
-		if (r?.Has("nofuel") == true)
-		{
-			freeFuelUntil = Time.unscaledTime + 60f;
-		}
+		__state = freeMaterial;
+		freeMaterial = null;
+		freeFuelFire = null;
 		if (fire == null)
 		{
 			return;
+		}
+		ItemRoll r = AffixStore.Get(starter?.GetComponent<GearItem>());
+		if (r?.Has("nofuel") == true)
+		{
+			freeFuelFire = fire;
+			if (tinder != null) freeMaterial = tinder.gameObject;
 		}
 		// Every attempt decides again, so a normal starter on a failed eternal attempt lights an ordinary fire.
 		if (r?.Has("eternal") == true)
@@ -708,15 +752,7 @@ internal static class AnomalyPatches
 			GearItem gi = inv.m_Items[i]?.m_GearItem;
 			if (Has(gi, "phoenix"))
 			{
-				consumingPhoenix = true;
-				try
-				{
-					GameManager.GetPlayerManagerComponent().ConsumeUnitFromInventory(gi.gameObject);
-				}
-				finally
-				{
-					consumingPhoenix = false;
-				}
+				GameManager.GetPlayerManagerComponent().ConsumeUnitFromInventory(gi.gameObject);
 				c.m_CurrentHP = c.m_MaxHP;
 				HUDMessage.AddMessage(I18n.T("涅槃：你从死亡边缘回来了", "Phoenix: you came back from the edge of death"), true, true);
 				nextRefresh = 0f;
@@ -731,14 +767,26 @@ internal static class AnomalyPatches
 		return !TryPhoenix(__instance);
 	}
 
-	private static void ExitFirePostfix()
+	private static void ExitFirePrefix(Fire __instance, bool success, out GameObject __state)
 	{
-		freeFuelUntil = 0f;
+		__state = freeMaterial;
+		freeMaterial = null;
+		if (__instance != freeFuelFire) return;
+		freeFuelFire = null;
+		if (success && __instance.m_FuelUsedToStart != null)
+			freeMaterial = __instance.m_FuelUsedToStart.gameObject;
 	}
 
-	private static bool ConsumePrefix()
+	private static void MaterialFinalizer(GameObject __state)
 	{
-		return consumingPhoenix || Time.unscaledTime > freeFuelUntil;
+		freeMaterial = __state;
+	}
+
+	private static bool ConsumePrefix(GameObject go)
+	{
+		if (freeMaterial == null || go != freeMaterial) return true;
+		freeMaterial = null;
+		return false;
 	}
 
 	private static bool IndoorsPrefix(ref bool __result)
@@ -820,36 +868,39 @@ internal static class AnomalyPatches
 		}
 	}
 
+	// Apply after TldHacks writes the player's custom base capacity.
+	[HarmonyPriority(Priority.Last)]
 	private static void EncumberPostfix(Encumber __instance)
 	{
-		bool on = worn.Contains("burden");
-		if (!on && !carryRaised)
+		if (carryOwner != __instance) carryOwner = null;
+		if (burdenCount == 0 && carryOwner == null)
 		{
 			return;
 		}
 		if (burdenUnits == 0)
 		{
-			burdenUnits = ItemWeight.FromKilograms(15f).m_Units;
+			burdenUnits = ItemWeight.FromKilograms(Anomalies.BurdenKg).m_Units;
 		}
+		long bonus = burdenCount * burdenUnits;
 		Encumber e = __instance;
-		e.m_MaxCarryCapacity = Raise(e.m_MaxCarryCapacity, 0, on);
-		e.m_MaxCarryCapacityWhenExhausted = Raise(e.m_MaxCarryCapacityWhenExhausted, 1, on);
-		e.m_NoSprintCarryCapacity = Raise(e.m_NoSprintCarryCapacity, 2, on);
-		e.m_NoWalkCarryCapacity = Raise(e.m_NoWalkCarryCapacity, 3, on);
-		e.m_EncumberLowThreshold = Raise(e.m_EncumberLowThreshold, 4, on);
-		e.m_EncumberMedThreshold = Raise(e.m_EncumberMedThreshold, 5, on);
-		e.m_EncumberHighThreshold = Raise(e.m_EncumberHighThreshold, 6, on);
-		carryRaised = on;
+		e.m_MaxCarryCapacity = Raise(e.m_MaxCarryCapacity, 0, bonus);
+		e.m_MaxCarryCapacityWhenExhausted = Raise(e.m_MaxCarryCapacityWhenExhausted, 1, bonus);
+		e.m_NoSprintCarryCapacity = Raise(e.m_NoSprintCarryCapacity, 2, bonus);
+		e.m_NoWalkCarryCapacity = Raise(e.m_NoWalkCarryCapacity, 3, bonus);
+		e.m_EncumberLowThreshold = Raise(e.m_EncumberLowThreshold, 4, bonus);
+		e.m_EncumberMedThreshold = Raise(e.m_EncumberMedThreshold, 5, bonus);
+		e.m_EncumberHighThreshold = Raise(e.m_EncumberHighThreshold, 6, bonus);
+		carryOwner = bonus > 0 ? e : null;
 	}
 
 	// Other code may rewrite these fields every frame. A value that differs from our last write is the new base.
-	private static ItemWeight Raise(ItemWeight current, int i, bool on)
+	private static ItemWeight Raise(ItemWeight current, int i, long bonus)
 	{
-		if (!carryRaised || current.m_Units != carryWritten[i])
+		if (carryOwner == null || current.m_Units != carryWritten[i])
 		{
 			carryBase[i] = current.m_Units;
 		}
-		carryWritten[i] = carryBase[i] + (on ? burdenUnits : 0);
+		carryWritten[i] = carryBase[i] + bonus;
 		return new ItemWeight(carryWritten[i]);
 	}
 

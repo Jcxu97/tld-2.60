@@ -6,7 +6,7 @@ SKIP = re.compile(r"Note|Diary|Journal|Logbook|Log\d|Transcript|PostCard|ClipBoa
                   r"|Key\d*$|_Key|ID$|IDcard|WaxCylinder|IronRoad|HiddenWallCache|Bones$|BonesNote|Placeholder|Dummy|Story$"
                   r"|Rudiger_Watch|TrainBrake|TrainThrottle|HatchWheel|WaterBottleLabel|FlyerBingo|ScribbledMap|SurvivalElevatorCrank")
 NAMED = {"GEAR_WhaleOilCan", "GEAR_IronRoadTrainKey"}
-FORCE_SKIP = {"GEAR_IronRoadTrainKey"}
+FORCE_SKIP = {"GEAR_IronRoadTrainKey", "GEAR_Camera"}
 
 OVERRIDES = """
 6: BearSkinCoat CougarWrap Bow_Woodwrights Rifle_Barbs Rifle_Curators Rifle_Vaughns Hatchet_Crafted Knife_Hunter
@@ -38,7 +38,7 @@ OVERRIDES = """
    Book1011 Book1012 Book1013 Book1014 Book1015 Book1016 MakeshiftBedroll PrisonCoat SkiGoggles Skimask AnalogWatch DigitalWatch
    HoneyJar BeeHarvestedHoney SPAM WhiskyFlask glintweinCup hematogen OrcaFat CarbonFilter HumidKit GardeningTools PainkillerIbuprofen SleepingPills LichRosehipWineAge2
    BirchbarkTeaJam BirchbarkTeaSugar ReishiTeaJam ReishiTeaSugar LichStackWater LichStackFlareRed
-2: CandyBar_Vintage PinnacleCanPeaches_Vintage Camera CanOpener Compass FishingBaitA FishingLine FishingLureA FishingLureB FishingLureC FishingLureD HookAndLine LampFuelFull PackMatches WoodMatches Torch TipUp TipUp_Flag
+2: CandyBar_Vintage PinnacleCanPeaches_Vintage CanOpener Compass FishingBaitA FishingLine FishingLureA FishingLureB FishingLureC FishingLureD HookAndLine LampFuelFull PackMatches WoodMatches Torch TipUp TipUp_Flag
    ArrowManufacturedShaft ArrowShaft BearSpearBroken BrokenArrowManufactured RevolverAmmoCasing RifleAmmoCasing ShotgunAmmoCasing RifleBroken ScrapLead SpearFishingHead SprayPaintCanGlyphA
    CrowFeather Gut Leather LeatherHide Leather_Shoes PtarmiganCarcass PtarmiganFeathers PtarmiganPelt RabbitCarcass RabbitPelt StagQuarter TimberwolfQuarter WolfCarcass WolfCarcassMoose WolfQuarter
    Bandage HeavyBandage BottleOfWater CaffeineBox BottleCaffeine OldMansBeardHarvested

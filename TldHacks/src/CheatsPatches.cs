@@ -59,17 +59,26 @@ internal static class WeaponCache
 
 // —— 武器相关的方法级 patch(比 tick 改字段更可靠)——
 
-// 无限弹药:每次 RemoveNextFromClip 被调用,若 InfiniteAmmo 则 skip
+// 换胶卷时 UnloadPreviousAmmoType 循环退还旧胶卷，数量不减就永远退不完。
 // v2.7.75 DynamicPatch
 internal static class Patch_Gun_RemoveNextFromClip
 {
-    internal static bool Prefix() => !CheatState.InfiniteAmmo;
+    internal static bool Prefix(GunItem __instance)
+    {
+#if !STORY_EDITION
+        if (__instance.IsSwappingAmmo) return true;
+#endif
+        return !CheatState.InfiniteAmmo;
+    }
 
     // 双管霰弹枪在这里每打一发记一个空弹壳,原方法跳过了弹仓不减,弹壳会越记越多,装弹时退出一大把。
     //   弹仓里的空弹壳不可能比空位多,按空位压回去
     internal static void Postfix(GunItem __instance)
     {
         if (!CheatState.InfiniteAmmo || __instance == null) return;
+#if !STORY_EDITION
+        if (__instance.IsSwappingAmmo) return;
+#endif
         try
         {
             int free = __instance.m_ClipSize - __instance.m_Clip.Count;
@@ -512,16 +521,13 @@ internal static class Patch_CameraFade_Fade
 //   CraftingEnd Postfix → SetTODLocked(false)  (整个 batch 结束才解锁)
 // 用户接受黑屏,doFadeToBlack 不再拦(保持游戏默认行为)
 
-// ——— 一击必杀:任何命中动物的伤害都放大到 9999 ———
+// ——— 一击必杀只处理玩家的命中，避免动物互斗时也触发 ———
 // 用户要的是"我打它一下它就死",不是"开关一开所有动物全死"
-// 4 参虚方法 ApplyDamage(damage, bleedOutMinutes, DamageSource, collider) 指定签名避免歧义
-[HarmonyPatch(typeof(BaseAi), "ApplyDamage",
-    new System.Type[] { typeof(float), typeof(float), typeof(DamageSource), typeof(string) })]
 internal static class Patch_BaseAi_ApplyDamage
 {
-    private static void Prefix(ref float damage)
+    internal static void Prefix(ref float damage, DamageSource damageSource)
     {
-        if (CheatState.InstantKillAnimals && damage > 0f) damage = 9999f;
+        if (CheatState.InstantKillAnimals && damageSource == DamageSource.Player && damage > 0f) damage = 9999f;
     }
 }
 
@@ -1045,9 +1051,10 @@ internal static class Patch_FPSWeapon_PlayFireAnimation
 
     internal static void Postfix(vp_FPSWeapon __instance)
     {
-        // 魔法子弹:开枪后直接对准星前方目标施加伤害(必须在 _gun==null 早退之前,
+        // 魔法子弹:开枪后记录视角(必须在 _gun==null 早退之前,
         // 否则只在后坐力抑制同时开启时才生效)
-        try { MagicBulletSystem.OnFired(); } catch { }
+        if (CheatStateESP.MagicBullet)
+            try { MagicBulletSystem.OnFired(__instance.m_GunItem); } catch { }
         if (_gun == null) return;
         try
         {
@@ -1989,6 +1996,9 @@ internal static class CheatsTick
                     try
                     {
                         if (CheatState.NoJam) try { g.m_IsJammed = false; } catch { }
+#if !STORY_EDITION
+                        if (g.IsSwappingAmmo) continue;
+#endif
                         if (CheatState.InfiniteAmmo && g.m_ClipSize > 0 && g.m_RoundsInClip < g.m_ClipSize)
                             g.m_RoundsInClip = g.m_ClipSize;
                     }
@@ -3437,241 +3447,58 @@ internal static class Patch_Flask_UpdateVolume
     internal static bool Prefix() => !CheatState.FlaskInfiniteVol;
 }
 
-// —— 保温瓶 UI 过滤: 让所有饮品显示(不限类型) ——
-internal static class Patch_Flask_ForceTrue
-{
-    internal static void Postfix(ref bool __result) { __result = true; }
-}
-
-internal static class Patch_Flask_IsCompatibleDrink
-{
-    internal static void Postfix(ref bool __result, GearItem gearItem)
-    {
-        if (__result) return;
-        if (gearItem == null) return;
-        try
-        {
-            if (gearItem.m_FoodItem == null || !gearItem.m_FoodItem.m_IsDrink) return;
-            var name = ((UnityEngine.Object)gearItem).name;
-            if (name != null && (name.Contains("Cup") || name.Contains("Tea")))
-                __result = true;
-        }
-        catch { }
-    }
-}
-
 #if !STORY_EDITION
-// —— 无后坐力 v6.1.0: 原生 code cave 注入 ——
-// —— 保温瓶装任意饮品 v6.0.8: 原生 NOP patch ——
-// IsItemCompatibleWithFlask: AOB NOP(跟 CT 一样)
-// IsAllowed: 直接把函数开头改成 mov al,1; ret(始终返回 true)
-// 2.24 无 Il2CppTLD.Gear.InsulatedFlask / InsulatedFlaskLiquidTypeConstraint(保温瓶是后加物品),
-// 本类全部方法都靠反射取这两个类型的字段拿原生函数地址,整类排除;ModMain 的 Sync() 调用同步排除。
-internal static class FlaskNativePatch
+// 2.61 在 IsAllowed 之前就要从杯子取 ILiquidContainer。Stalker 的加糖饮品只有 FoodItem。
+internal static class Patch_Flask_SweetDrinks
 {
-    private static byte[] _origBytes;
-    private static IntPtr _patchAddr;
-    private static byte[] _origBytesAllowed;
-    private static IntPtr _patchAddrAllowed;
-    private static byte[] _origBytesTryAdd;
-    private static IntPtr _patchAddrTryAdd;
-    private static bool _applied;
-
-    public static void Sync()
+    internal static void Prefix(GearItem gearItem)
     {
-        if (CheatState.FlaskAnyItem && !_applied) Apply();
-        else if (!CheatState.FlaskAnyItem && _applied) Remove();
+        if (CheatState.FlaskAnyItem) EnsureDrink(gearItem);
     }
 
-    // AOB: 前 6 字节是要 NOP 的,后续是验证签名
-    // CT pattern: x x x x x x 488B??????????488B????83????????????75??
-    private static readonly byte?[] Pattern = new byte?[]
-    {
-        null, null, null, null, null, null, // 6 bytes to NOP
-        0x48, 0x8B, null, null, null, null, null, // mov reg,[rip+...]
-        0x48, 0x8B, null, null,                   // mov reg,[reg+...]
-        0x83, null, null, null, null, null, null,  // cmp ...
-        0x75, null,                                // jne
-    };
-
-    public static unsafe void Apply()
+    internal static void EnsureDrink(GearItem item)
     {
         try
         {
-            // 获取 IL2CPP native method info pointer(跟 CT 的 TLD.Gear.InsulatedFlask.IsItemCompatibleWithFlask 一样）
-            var field = typeof(Il2CppTLD.Gear.InsulatedFlask).GetField(
-                "NativeMethodInfoPtr_IsItemCompatibleWithFlask_Public_Boolean_GearItem_0",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            if (field == null)
-            {
-                ModMain.Log?.Warning("[FlaskNOP] NativeMethodInfoPtr field not found");
+            if (item == null || item.m_FoodItem?.m_IsDrink != true || item.m_LiquidItem != null) return;
+            string name = item.name.Replace("(Clone)", "").TrimEnd();
+            if (name is not ("GEAR_GreenTeaCupSugar" or "GEAR_CoffeeCupSugar" or "GEAR_AcornCoffeeCupSugar"
+                or "GEAR_BirchbarkTeaSugar" or "GEAR_BurdockTeaSugar" or "GEAR_ReishiTeaSugar" or "GEAR_RoseHipTeaSugar"))
                 return;
-            }
-            IntPtr methodInfo = (IntPtr)field.GetValue(null);
-            if (methodInfo == IntPtr.Zero) { ModMain.Log?.Warning("[FlaskNOP] methodInfo is zero"); return; }
-            // Il2Cpp MethodInfo 第一个字段就是 native code pointer
-            IntPtr methodPtr = *(IntPtr*)methodInfo;
-            if (methodPtr == IntPtr.Zero) { ModMain.Log?.Warning("[FlaskNOP] native code ptr is zero"); return; }
-
-            // scan within first 1500 bytes for the pattern
-            _patchAddr = ScanForPattern(methodPtr, 1500);
-            if (_patchAddr == IntPtr.Zero)
-            {
-                ModMain.Log?.Warning("[FlaskNOP] AOB pattern not found in IsItemCompatibleWithFlask");
-                return;
-            }
-
-            // save original 6 bytes
-            _origBytes = new byte[6];
-            System.Runtime.InteropServices.Marshal.Copy(_patchAddr, _origBytes, 0, 6);
-
-            // write 6x NOP (0x90)
-            WriteNops(_patchAddr, 6);
-            ModMain.Log?.Msg($"[FlaskNOP] IsItemCompatibleWithFlask: patched 6 bytes at 0x{_patchAddr:X}");
-
-            // 同样处理 IsAllowed: 直接改函数开头为 mov al,1; ret
-            var fieldAllowed = typeof(Il2CppTLD.Gear.InsulatedFlaskLiquidTypeConstraint).GetField(
-                "NativeMethodInfoPtr_IsAllowed_Public_Boolean_GearItem_0",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            if (fieldAllowed != null)
-            {
-                IntPtr miAllowed = (IntPtr)fieldAllowed.GetValue(null);
-                if (miAllowed != IntPtr.Zero)
-                {
-                    IntPtr ptrAllowed = *(IntPtr*)miAllowed;
-                    if (ptrAllowed != IntPtr.Zero)
-                    {
-                        _origBytesAllowed = new byte[3];
-                        System.Runtime.InteropServices.Marshal.Copy(ptrAllowed, _origBytesAllowed, 0, 3);
-                        _patchAddrAllowed = ptrAllowed;
-                        // mov al,1 (B0 01); ret (C3)
-                        WriteBytes(ptrAllowed, new byte[] { 0xB0, 0x01, 0xC3 });
-                        ModMain.Log?.Msg($"[FlaskNOP] IsAllowed: patched to ret true at 0x{ptrAllowed:X}");
-                    }
-                }
-            }
-
-            // v8.0.1 删掉原 IsMatchingType 那段:2.55 的 InsulatedFlask 没有这个方法
-            //   (IsMatchingType 在 Il2CppTLD.Trader.ExchangeItem 上),NativeMethodInfoPtr 字段
-            //   恒为 null,整段是永不执行的死代码。类型匹配已由 IsItemCompatibleWithFlask +
-            //   IsAllowed 两处覆盖。
-
-            // NOP TryAddItem 内部的兼容性检查跳转(offset 172: 0F 84 xx xx xx xx = je far)
-            var fieldTryAdd = typeof(Il2CppTLD.Gear.InsulatedFlask).GetField(
-                "NativeMethodInfoPtr_TryAddItem_Public_Boolean_GearItem_0",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            if (fieldTryAdd != null)
-            {
-                IntPtr miTryAdd = (IntPtr)fieldTryAdd.GetValue(null);
-                if (miTryAdd != IntPtr.Zero)
-                {
-                    IntPtr ptrTryAdd = *(IntPtr*)miTryAdd;
-                    if (ptrTryAdd != IntPtr.Zero)
-                    {
-                        // offset 172 from function start: the je that skips on compatibility failure
-                        IntPtr jeAddr = ptrTryAdd + 172;
-                        byte* p = (byte*)jeAddr;
-                        // verify it's actually 0F 84 (je near)
-                        if (p[0] == 0x0F && p[1] == 0x84)
-                        {
-                            _origBytesTryAdd = new byte[6];
-                            System.Runtime.InteropServices.Marshal.Copy(jeAddr, _origBytesTryAdd, 0, 6);
-                            _patchAddrTryAdd = jeAddr;
-                            WriteNops(jeAddr, 6);
-                            ModMain.Log?.Msg($"[FlaskNOP] TryAddItem: NOP'd je at offset 172 (0x{jeAddr:X})");
-                        }
-                        else
-                        {
-                            ModMain.Log?.Warning($"[FlaskNOP] TryAddItem offset 172: expected 0F 84, got {p[0]:X2} {p[1]:X2}");
-                        }
-                    }
-                }
-            }
-
-            // Dump TryAddItem 头 200 字节到日志,方便找到类型检查的位置
-            var fieldTry = typeof(Il2CppTLD.Gear.InsulatedFlask).GetField(
-                "NativeMethodInfoPtr_TryAddItem_Public_Boolean_GearItem_0",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            if (fieldTry != null)
-            {
-                IntPtr miTry = (IntPtr)fieldTry.GetValue(null);
-                if (miTry != IntPtr.Zero)
-                {
-                    IntPtr ptrTry = *(IntPtr*)miTry;
-                    if (ptrTry != IntPtr.Zero)
-                    {
-                        var bytes = new byte[1024];
-                        System.Runtime.InteropServices.Marshal.Copy(ptrTry, bytes, 0, 1024);
-                        for (int chunk = 0; chunk < 4; chunk++)
-                        {
-                            var seg = new byte[256];
-                            Array.Copy(bytes, chunk * 256, seg, 0, 256);
-                            ModMain.Log?.Msg($"[FlaskNOP] TryAddItem+{chunk*256}: {BitConverter.ToString(seg).Replace("-"," ")}");
-                        }
-                    }
-                }
-            }
-
-            _applied = true;
+            if (item.GetComponent<DrinkItem>() != null) return;
+            var original = GearPrefab.Load(name.Substring(0, name.Length - "Sugar".Length));
+            if (original == null) return;
+            var type = original.GetComponent<DrinkItem>()?.LiquidType;
+            if (type == null) return;
+            var drink = item.gameObject.AddComponent<DrinkItem>();
+            drink.m_GearItem = item;
+            drink.m_FoodItem = item.m_FoodItem;
+            drink.m_LiquidType = type;
         }
-        catch (Exception ex) { ModMain.Log?.Error($"[FlaskNOP] {ex}"); }
+        catch (Exception e) { ModMain.Log?.Warning($"[Flask] {e.Message}"); }
     }
+}
 
-    public static void Remove()
+// 读档先还原每杯饮品，再检查组件并 TryAddItem。此时缺组件或被拒绝都会销毁这杯饮品。
+[HarmonyPatch(typeof(InsulatedFlask), "Deserialize")]
+internal static class Patch_Flask_Restore
+{
+    [ThreadStatic] internal static bool Active;
+    static void Prefix(out bool __state) { __state = Active; Active = true; }
+    static void Finalizer(bool __state) => Active = __state;
+}
+
+[HarmonyPatch(typeof(InsulatedFlaskLiquidTypeConstraint), "IsAllowed", new[] { typeof(GearItem) })]
+internal static class Patch_Flask_AllowDrinks
+{
+    internal static bool Prefix(GearItem gearItem, ref bool __result)
     {
-        if (_patchAddr == IntPtr.Zero || _origBytes == null) return;
-        try
-        {
-            WriteBytes(_patchAddr, _origBytes);
-            if (_patchAddrAllowed != IntPtr.Zero && _origBytesAllowed != null)
-                WriteBytes(_patchAddrAllowed, _origBytesAllowed);
-            if (_patchAddrTryAdd != IntPtr.Zero && _origBytesTryAdd != null)
-                WriteBytes(_patchAddrTryAdd, _origBytesTryAdd);
-            _applied = false;
-            ModMain.Log?.Msg("[FlaskNOP] restored original bytes");
-            _patchAddr = IntPtr.Zero; _origBytes = null;
-            _patchAddrAllowed = IntPtr.Zero; _origBytesAllowed = null;
-            _patchAddrTryAdd = IntPtr.Zero; _origBytesTryAdd = null;
-        }
-        catch (Exception ex) { ModMain.Log?.Error($"[FlaskNOP.Remove] {ex}"); }
+        if ((!CheatState.FlaskAnyItem && !Patch_Flask_Restore.Active) || gearItem == null) return true;
+        if (gearItem.m_FoodItem?.m_IsDrink != true && gearItem.m_LiquidItem?.LiquidType?.IsDrinkable != true)
+            return true;
+        __result = true;
+        return false;
     }
-
-    private static unsafe IntPtr ScanForPattern(IntPtr start, int length)
-    {
-        byte* p = (byte*)start;
-        int patLen = Pattern.Length;
-        for (int i = 0; i <= length - patLen; i++)
-        {
-            bool match = true;
-            for (int j = 0; j < patLen; j++)
-            {
-                if (Pattern[j].HasValue && p[i + j] != Pattern[j].Value)
-                { match = false; break; }
-            }
-            if (match) return (IntPtr)(p + i);
-        }
-        return IntPtr.Zero;
-    }
-
-    private static unsafe void WriteNops(IntPtr addr, int count)
-    {
-        uint oldProtect;
-        VirtualProtect(addr, (UIntPtr)count, 0x40, out oldProtect); // PAGE_EXECUTE_READWRITE
-        byte* p = (byte*)addr;
-        for (int i = 0; i < count; i++) p[i] = 0x90;
-        VirtualProtect(addr, (UIntPtr)count, oldProtect, out _);
-    }
-
-    private static unsafe void WriteBytes(IntPtr addr, byte[] bytes)
-    {
-        uint oldProtect;
-        VirtualProtect(addr, (UIntPtr)bytes.Length, 0x40, out oldProtect);
-        System.Runtime.InteropServices.Marshal.Copy(bytes, 0, addr, bytes.Length);
-        VirtualProtect(addr, (UIntPtr)bytes.Length, oldProtect, out _);
-    }
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
-    private static extern bool VirtualProtect(IntPtr lpAddress, UIntPtr dwSize, uint flNewProtect, out uint lpflOldProtect);
 }
 #endif
 

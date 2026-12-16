@@ -34,6 +34,7 @@ internal sealed class Mod : MelonMod
 
 	public override void OnSceneWasLoaded(int buildIndex, string sceneName)
 	{
+		Patches.AnomalyPatches.ClearSceneActions();
 		if (!RarityManager.isInitialized && GameManager.IsMainMenuActive())
 		{
 			MelonCoroutines.Start(RarityManager.InitializeRarities());

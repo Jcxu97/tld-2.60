@@ -2,7 +2,7 @@ using RarityRework.Utilities;
 
 namespace RarityRework.Affixes;
 
-// Description texts for the ？？？ tier. {item} is replaced with the item's display name without the tier prefix.
+// {item} is the relic's own name, without the equipment type.
 internal static class Lore
 {
 	internal const string NamePlaceholder = "{item}";

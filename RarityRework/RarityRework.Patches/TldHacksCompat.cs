@@ -38,6 +38,7 @@ internal static class TldHacksCompat
 		{
 			sb.Append(string.Join(",", roll.x)).Append(roll.d);
 		}
+		if (roll.n is int name) sb.Append('|').Append(name);
 		__result = sb.ToString();
 	}
 }

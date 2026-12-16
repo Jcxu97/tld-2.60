@@ -36,7 +36,8 @@ public static class RarityManager
 			Affixes.ItemRoll roll = Affixes.AffixStore.Get(gearItem);
 			return roll != null ? (Rarities)roll.t : Rarities.None;
 		}
-		return GetRarity(gearItem.name);
+		// A modcomponent can still supply a fixed tier for cameras.
+		return gearItem.m_GunItem?.m_GunType == Il2Cpp.GunType.Camera ? Rarities.None : GetRarity(gearItem.name);
 	}
 
 	internal static bool IsUnidentified(Il2Cpp.GearItem gearItem)

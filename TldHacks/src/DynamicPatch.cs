@@ -23,7 +23,6 @@ internal static class DynamicPatch
     private static HarmonyLib.Harmony _h;
     private static readonly Type[] OneFloat = { typeof(float) };
     private static readonly Type[] OneBool = { typeof(bool) };
-    private static readonly Type[] OneGearItem = { typeof(GearItem) };
     private static readonly Type[] HealthDamageArgs = { typeof(float), typeof(DamageSource) };
     private static readonly Type[] HealthDamageBoolArgs = { typeof(float), typeof(DamageSource), typeof(bool) };
     private static readonly Type[] OneIntString = { typeof(int), typeof(string) };
@@ -119,6 +118,9 @@ internal static class DynamicPatch
             "Prefix", null, () => CheatState.Stealth || CheatState.TrueInvisible),
         Spec(typeof(BaseAi), "ScanForSmells", typeof(Patch_BaseAi_ScanForSmells),
             "Prefix", null, () => CheatState.Stealth || CheatState.TrueInvisible),
+        Spec(typeof(BaseAi), "ApplyDamage", typeof(Patch_BaseAi_ApplyDamage),
+            "Prefix", null, () => CheatState.InstantKillAnimals, null,
+            new[] { typeof(float), typeof(float), typeof(DamageSource), typeof(string) }),
 
         Spec(typeof(Fire), "Update", typeof(Patch_Fire_Update_NeverDie),
             "Prefix", null, () => CheatState.FireNeverDie),
@@ -199,13 +201,9 @@ internal static class DynamicPatch
             "Prefix", null, () => CheatState.FlaskNoHeatLoss),
         Spec(typeof(Il2CppTLD.Gear.InsulatedFlask), "UpdateVolume", typeof(Patch_Flask_UpdateVolume),
             "Prefix", null, () => CheatState.FlaskInfiniteVol),
-        // FlaskAnyItem: NOP 处理 IsItemCompatibleWithFlask 内部调用, Harmony 处理 UI + 外部类型检查
-        Spec(typeof(Panel_InsulatedFlask), "IsCompatibleDrink", typeof(Patch_Flask_IsCompatibleDrink),
-            null, "Postfix", () => CheatState.FlaskAnyItem, null, OneGearItem),
-        Spec(typeof(Il2CppTLD.Gear.InsulatedFlaskLiquidTypeConstraint), "IsAllowed", typeof(Patch_Flask_ForceTrue),
-            null, "Postfix", () => CheatState.FlaskAnyItem, null, OneGearItem),
-        Spec(typeof(Il2CppTLD.Gear.InsulatedFlask), "IsItemCompatibleWithFlask", typeof(Patch_Flask_ForceTrue),
-            null, "Postfix", () => CheatState.FlaskAnyItem, null, OneGearItem),
+        Spec(typeof(Il2CppTLD.Gear.InsulatedFlask), "IsItemCompatibleWithFlask", typeof(Patch_Flask_SweetDrinks),
+            "Prefix", null, () => CheatState.FlaskAnyItem, null,
+            new[] { typeof(GearItem), typeof(Il2CppTLD.Gear.ILiquidContainer).MakeByRefType() }),
         Spec(typeof(Panel_ActionsRadial), "GetDrinkItemsInInventory", typeof(QuickFlask),
             null, "DrinkListPostfix", QuickFlask.RadialWanted),
         Spec(typeof(Panel_ActionsRadial), "ShowDrinkRadial", typeof(QuickFlask),

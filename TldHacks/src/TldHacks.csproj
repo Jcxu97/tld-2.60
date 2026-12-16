@@ -9,7 +9,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>10.3</Version>
+    <Version>14.1</Version>
 
     <TldRoot>D:\Steam\steamapps\common\TheLongDark</TldRoot>
     <TldMlNet6>$(TldRoot)\MelonLoader\net6</TldMlNet6>
@@ -76,6 +76,10 @@
     </Reference>
     <Reference Include="Il2CppTLD.IntBackedUnit">
       <HintPath>$(TldInterop)\Il2CppTLD.IntBackedUnit.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppTLD.SaveState">
+      <HintPath>$(TldInterop)\Il2CppTLD.SaveState.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.AnimationModule">

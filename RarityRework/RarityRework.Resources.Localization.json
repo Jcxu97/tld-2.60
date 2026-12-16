@@ -166,9 +166,9 @@
     "Traditional Chinese": "同上，拉到 0 就不出这一档。原本就是史诗以上的物品最低给精良，这条不受影响"
   },
   "RR_WeightUnknownDesc": {
-    "English": "Same as above. Set it to 0 to turn the tier off. The default 0.1 is about 1 in 1000.",
-    "Simplified Chinese": "同上，拉到 0 就不出这一档。默认 0.1，约千分之一",
-    "Traditional Chinese": "同上，拉到 0 就不出这一档。默认 0.1，约千分之一"
+    "English": "Each ??? item gets a unique name inspired by its anomalies. The default weight of 0.1 gives roughly a 1 in 1,000 chance. Set to 0 to disable this tier.",
+    "Simplified Chinese": "每件？？？物品都有与异象相关的专名。默认权重 0.1，出现概率约千分之一。设为 0 可关闭这一档。",
+    "Traditional Chinese": "每件？？？物品都有與異象相關的專名。預設權重 0.1，出現機率約千分之一。設為 0 可關閉這一檔。"
   },
   "RR_DescMode": {
     "English": "??? item description",

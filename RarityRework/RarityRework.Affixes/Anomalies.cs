@@ -7,6 +7,8 @@ namespace RarityRework.Affixes;
 // Anomalies only roll on the ？？？ tier. Each one works while its item is held, worn, placed or selected.
 internal static class Anomalies
 {
+	internal const int BurdenKg = 200;
+
 	internal static readonly Dictionary<string, (string Name, string Text, string En, string EnText)> Defs = new Dictionary<string, (string, string, string, string)>
 	{
 		["voidclip"] = ("虚空弹仓", "开火不消耗弹药，也无需装填", "Void Chamber", "Firing uses no ammo and never needs a reload"),
@@ -21,7 +23,7 @@ internal static class Anomalies
 		["artisan"] = ("巧匠", "制造和修理的时间缩短到原来的 1%", "Artisan", "Crafting and repairs take 1% of the time"),
 		["masterkey"] = ("万能钥匙", "随身携带时，任何上锁的门、柜子和保险箱都能直接打开", "Master Key", "While carried, any locked door, locker or safe opens"),
 		["skyfire"] = ("天火", "生火必定成功，耗时缩短到原来的 10%", "Heavenfire", "Fires always start, in 10% of the time"),
-		["nofuel"] = ("无中生火", "用它生火时不消耗火绒和燃料", "Fire from Nothing", "Fires you start with it use no tinder or fuel"),
+		["nofuel"] = ("无中生火", "点火时不消耗火绒和初始燃料，后续添柴照常消耗", "Fire from Nothing", "Starting a fire costs no tinder or initial fuel. Adding fuel still consumes it."),
 		["eternal"] = ("长明", "用它点燃的火不会被风吹灭，燃烧时间变为 3 倍", "Undying Flame", "Fires you start with it cannot be blown out by wind and burn 3 times as long"),
 		["anywhere"] = ("随处生火", "随身携带时，室内任何地方都能生火", "Hearth Anywhere", "While carried, you can start a fire anywhere indoors"),
 		["daylight"] = ("永昼", "电量永远是满的", "Endless Day", "The battery is always full"),
@@ -33,7 +35,7 @@ internal static class Anomalies
 		["constant"] = ("恒温", "穿戴时不会感到寒冷", "Constant Warmth", "While worn, you never feel cold"),
 		["dry"] = ("滴水不沾", "穿戴时衣物永不潮湿", "Untouched by Water", "While worn, your clothes never get wet"),
 		["surefoot"] = ("如履平地", "穿戴时不会扭伤，薄冰也不会碎", "Sure Footing", "While worn, you never sprain, and thin ice never breaks"),
-		["burden"] = ("负山", "穿戴时负重上限增加 15 公斤", "Mountain Bearer", "While worn, you can carry 15 kg more"),
+		["burden"] = ("负山", $"每穿戴一件，负重上限增加 {BurdenKg} 公斤", "Mountain Bearer", $"Each piece worn adds {BurdenKg} kg to carrying capacity"),
 		["hermit"] = ("隐者", "穿戴时野兽看不见也闻不到你，开枪或放箭后暴露 10 秒", "Hermit", "While worn, animals cannot see or smell you. A shot reveals you for 10 seconds"),
 		["ironskin"] = ("铁布衫", "穿戴时野兽伤不到你，不会失血和撕裂伤，衣物也不会被撕破", "Iron Skin", "While worn, animals cannot hurt you, you do not bleed or get lacerations, and your clothes do not tear"),
 		["tireless"] = ("不倦", "穿戴时体力无限", "Tireless", "While worn, your stamina is unlimited"),
@@ -64,10 +66,6 @@ internal static class Anomalies
 			case GearKind.Gun:
 				GunType type = gi.m_GunItem.m_GunType;
 				pool.Add("voidclip");
-				if (type == GunType.Camera)
-				{
-					break;
-				}
 				pool.Add("thunder");
 				if (type != GunType.FlareGun)
 				{

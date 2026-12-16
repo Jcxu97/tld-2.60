@@ -17,6 +17,7 @@
     <None Remove="RarityRework.Resources.*" />
     <EmbeddedResource Include="RarityRework.Resources.RarityRework.json" LogicalName="RarityRework.Resources.RarityRework.json" />
     <EmbeddedResource Include="RarityRework.Resources.Localization.json" LogicalName="RarityRework.Resources.Localization.json" />
+    <EmbeddedResource Include="RarityRework.Resources.RelicNames.tsv" LogicalName="RarityRework.Resources.RelicNames.tsv" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="$(TldRoot)\MelonLoader\Il2CppAssemblies\*.dll" Private="false" />

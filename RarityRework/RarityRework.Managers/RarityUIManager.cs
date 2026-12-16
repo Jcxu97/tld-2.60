@@ -288,17 +288,13 @@ internal static class RarityUIManager
 	internal static void UpdateRarityLabelProperties(GearItem gearItem, bool inspectLabel = false)
 	{
 		//IL_0096: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)gearItem == (Object)null)
-		{
-			return;
-		}
 		UILabel val = (inspectLabel ? m_RarityLabelInspect : m_RarityLabel);
-		Rarities rarity = RarityManager.GetRarity(gearItem);
 		if ((Object)(object)val == (Object)null)
 		{
 			return;
 		}
-		if (RarityManager.IsUnidentified(gearItem))
+		Rarities rarity = RarityManager.GetRarity(gearItem);
+		if (rarity == Rarities.None && gearItem != null && RarityManager.IsUnidentified(gearItem))
 		{
 			RemoveEffects(val);
 			val.text = Localization.Get("GAMEPLAY_RarityUnidentified");
@@ -308,7 +304,7 @@ internal static class RarityUIManager
 		}
 		if (rarity == Rarities.None)
 		{
-			val.text = GetRarityLocalizationKey(rarity);
+			val.text = string.Empty;
 			((Component)val).gameObject.SetActive(false);
 			return;
 		}

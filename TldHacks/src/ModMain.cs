@@ -13,7 +13,7 @@ using UnityEngine;
 #elif EP5_EDITION
 [assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacksEp5", "1.0", "user")]
 #else
-[assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacks", TldHacks.ModMain.VERSION + ".0.0", "user")]
+[assembly: MelonInfo(typeof(TldHacks.ModMain), "TldHacks", TldHacks.ModMain.VERSION + ".0", "user")]
 // 程序集版本。csproj 设了 GenerateAssemblyInfo=false,<Version> 不会进 DLL 元数据,
 //   右键看属性一直是 0.0.0.0,玩家对不上自己装的是哪一版,所以这里显式写。
 [assembly: AssemblyVersion(TldHacks.ModMain.VERSION + ".0.0")]
@@ -29,7 +29,7 @@ namespace TldHacks;
 public class ModMain : MelonMod
 {
     // 全 mod 唯一的版本号来源。MelonInfo / 程序集版本 / 菜单标题栏 / 启动日志都从这里取。
-    internal const string VERSION = "14";
+    internal const string VERSION = "14.1";
 
     public static MelonLogger.Instance Log;
     internal static TldHacksSettings Settings;
@@ -621,6 +621,7 @@ public class ModMain : MelonMod
         CheatState.VehicleFreeLook = Settings.VehicleFreeLook;
         CheatStateESP.RecoilScale = Settings.RecoilScaleESP;
         CheatStateESP.MagicBullet = Settings.MagicBullet;
+        if (!CheatStateESP.MagicBullet) MagicBulletSystem.Reset();
         // v2.8.0 批量整合 — Tab 6: Universal Tweaks
         // v2.8.0 批量整合 — Tab 7: QoL
         CheatState.QoL_Enabled = Settings.QoL_Enabled;
@@ -716,6 +717,9 @@ public class ModMain : MelonMod
     {
         DoubleBarrelRecoilCompat.Install(HarmonyInstance);
         AfflictionComponentCompat.Install(HarmonyInstance);
+#if !STORY_EDITION && !EP5_EDITION
+        ArchitectCuring.Install(HarmonyInstance);
+#endif
     }
 
     public override void OnUpdate()
@@ -860,10 +864,6 @@ public class ModMain : MelonMod
 
             // v2.7.75 稳定节奏:动态 patch 只在固定低频点 reconcile。
             if ((_frame % 300) == 25) DynamicPatch.Reconcile();
-#if !STORY_EDITION
-            // v6.0.7 FlaskAnyItem 原生 NOP patch(2.24 无保温瓶,整类已排除)
-            if ((_frame % 300) == 30) FlaskNativePatch.Sync();
-#endif
             // v7.5 篝火燃烧上限 keeper:持续把 FireManager cap 顶在目标值,修"已存在篝火加不过12h"
             if ((_frame % 300) == 35) FireCapKeeper.Tick();
 
@@ -1031,6 +1031,7 @@ public class ModMain : MelonMod
 
     public override void OnSceneWasInitialized(int buildIndex, string sceneName)
     {
+        MagicBulletSystem.Reset();
         // v6.9.6 进入游戏场景后不再"立即"清哨兵 —— "更新后存档进不去"的崩溃发生在
         //   场景 init 之后的存档数据加载/应用阶段。立即清会让那种崩溃逃过下次启动的安全模式。
         //   改为:每次场景切换都重置稳定计时,由 OnUpdate 跑满 180 帧无崩才清(见 OnUpdate)。

@@ -192,9 +192,10 @@ internal static class AffixCatalog
 		{
 			return GearKind.Clothing;
 		}
-		if (gi.m_GunItem != null)
+		GunItem gun = gi.m_GunItem;
+		if (gun != null)
 		{
-			return GearKind.Gun;
+			return gun.m_GunType == GunType.Camera ? GearKind.None : GearKind.Gun;
 		}
 		if (gi.m_BowItem != null)
 		{
@@ -280,7 +281,7 @@ internal static class AffixCatalog
 				: b.m_SwayValueZeroFatigue > 0f || b.m_SwayValueMaxFatigue > 0f || b.m_SwayIncreasePerSecond > 0f,
 			"recoil" => g.m_PitchRecoilMin != 0f || g.m_PitchRecoilMax != 0f ||
 				g.m_YawRecoilMin != 0f || g.m_YawRecoilMax != 0f,
-			"reload" => g.m_GunType != GunType.Camera,
+			"reload" => g != null,
 			"reliable" => g.m_MisfireTable != null,
 			"struggle" => gi.m_StruggleBonus?.m_DamageScalePercent > 0f,
 			"flee" => gi.m_StruggleBonus?.m_FleeChanceScale > 0f,
@@ -377,6 +378,9 @@ internal sealed class ItemRoll
 
 	[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 	public int? d;
+
+	[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+	public int? n;
 
 	internal bool ApplicabilityChecked;
 

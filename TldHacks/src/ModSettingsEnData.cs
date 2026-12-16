@@ -265,7 +265,6 @@ internal static class ModSettingsEnData
         "Coll_Polaroid", "Polaroids",
         "Coll_ShowCollected", "Also show collected ones",
         "Craft_Anywhere", "Enable Craft Anywhere",   // 启用随意制作
-        "Craft_DefaultLocation", "Default location (new blueprints)",   // 默认位置(新蓝图)
         "Craft_MoreCookingSlots", "Enable extra cooking slots",   // 启用额外烹饪位
         "Craft_MoreSlots_Fireplace", "Fireplace (2 -> 3)",   // 壁炉(2→3)
         "Craft_MoreSlots_Barrel", "Fire barrel (2 -> 4)",   // 火桶(2→4)
@@ -394,8 +393,6 @@ internal static class ModSettingsEnData
     // ─── Description(悬停说明)。翻译 agent 从 _tools/missing_en.tsv 的 DESC 行填这里 ───
     internal static readonly string[] Descriptions =
     {
-        "DiagPauseRuntime", "Diagnostic. When on, ModMain stops running any per-frame tick, Stacking OnLateUpdate or Menu UI. Harmony patches stay applied (static patching is not affected by this toggle). If the stutter is still there with this on, it comes from the patches themselves.",   // 诊断用。开了 ModMain 不再跑任何 per-frame tick / Stacking OnLateUpdate / Menu UI。Harmony patch 仍挂着(静态挂载不受此开关影响)。若开了仍卡 → 卡在 patch 本身
-        "DiagUnpatchAll", "Runs UnpatchAll at startup and skips Reconcile, so none of the TldHacks [HarmonyPatch] classes are applied. Requires a game restart. Still stuttering with this on means TldHacks is definitely not the cause; no stutter means the total patch count is the problem, and the next step is moving everything to DynamicPatch.",   // 启动时立即 UnpatchAll + skip Reconcile,TldHacks 的所有 [HarmonyPatch] 零挂载。需重启游戏生效。开了仍卡 = 100% 不是 TldHacks;开了不卡 = 是 patch 总数问题,下一步全迁 DynamicPatch
         "LanguageMode", "Auto follows the game language (English when the game is not in Chinese); Chinese forces Chinese; English forces English. Press the menu hotkey to close and reopen the TldHacks menu for the change to take effect. Restart the game to change the language of this Mod Settings page.",   // Auto = 跟随游戏的语言设置(游戏不是中文 → English);Chinese = 强制中文;English = 强制英文。改完需按菜单热键重开菜单生效。
         "MenuHotkey", "Press this key to open or close the TldHacks menu. The default Tab clashes with the in-game journal key, so F1 or \\ is a better choice.",   // 按此键呼出/关闭 TldHacks 菜单。默认 Tab 会和游戏日志键冲突,建议改成 F1 / \ 等。
         "MenuPauseGame", "When you open the TldHacks menu with the hotkey, the game opens its ESC pause menu for you. When you close TldHacks, the pause menu closes and the game continues. If you pressed ESC yourself first, TldHacks does not change it.",   // 开修改器时先打开 ESC 暂停菜单,关修改器时一起关掉
@@ -635,7 +632,6 @@ internal static class ModSettingsEnData
     {
         "LanguageMode", "Auto|Chinese|English",   // Auto|中文 / Chinese|English
         "QoL_MapTextOutline", "Dark text, tan outline|Dark text, white outline|Cream text, dark outline|White text, dark outline",   // 黑字棕描边|黑字白描边|米白字黑描边|白字黑描边
-        "Craft_DefaultLocation", "Anywhere|Workbench|Forge|Ammo Bench|Fire",   // 任意|工作台|锻造台|弹药台|火堆
         "World_SprainklePreset", "Vanilla|Custom|Hardcore",   // 原版|自定义|增强(高难)
         "World_BowRepairMode", "By Hand|Milling Machine|Both",   // 手修|磨坊|都可
         "World_BowMaterialNeed", "Low|Medium|High",   // 低|中|高

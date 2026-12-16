@@ -57,7 +57,7 @@ internal static class OtherPatches
 		private static void Postfix(Panel_Cooking __instance, ref CookableItem __result)
 		{
 			RarityUIManager.InstantiateOrMoveRarityLabel(((Component)__instance.m_Label_CookedItemName).gameObject.transform, 0f, 35f, 0f);
-			RarityUIManager.UpdateRarityLabelProperties(__result.m_GearItem);
+			RarityUIManager.UpdateRarityLabelProperties(__result?.m_GearItem);
 		}
 	}
 

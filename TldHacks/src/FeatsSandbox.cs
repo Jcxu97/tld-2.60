@@ -246,6 +246,18 @@ internal static class FeatsSandbox
     }
 }
 
+// NightWalker.Awake 可能早于档案加载。只同步档案中已经解锁的标志，避免 Update 误报新解锁。
+[HarmonyPatch(typeof(FeatsManager), "HandleDeserialization")]
+internal static class Patch_Feats_RestoreNightWalker
+{
+    private static void Postfix(Il2CppTLD.SaveState.ProfileState profileState)
+    {
+        var night = FeatsManager.m_Feat_NightWalker;
+        if (night != null && profileState?.m_UnlockedBadges?.Contains(Feat_NightWalker.BADGE) == true)
+            night.m_Unlocked = true;
+    }
+}
+
 // 启用列表跟存档走,DynamicPatch 常挂
 internal static class Patch_Feats_SaveScene
 {

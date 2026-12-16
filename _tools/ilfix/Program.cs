@@ -49,19 +49,20 @@ internal static class Program
             var old = module.TopLevelTypes.Where(t => t.FullName == helperType.FullName).ToHashSet();
             var sites = new List<(CilInstruction ins, string target)>();
             string modName = Path.GetFileNameWithoutExtension(path);
-            int lits = 0;
+            int edits = 0;
             foreach (TypeDefinition type in module.GetAllTypes())
             {
                 if (old.Contains(type)) continue;
                 foreach (MethodDefinition method in type.Methods)
                 {
                     if (method.CilMethodBody == null) continue;
+                    if (modName == "ModSettings" && GuardMissingSettingsPage(method)) edits++;
                     foreach (CilInstruction ins in method.CilMethodBody.Instructions)
                     {
                         if (ins.OpCode == CilOpCodes.Ldstr && ins.Operand is string str)
                         {
                             foreach (var l in Literals)
-                                if (l.mod == modName && l.method == method.Name && l.from == str) { ins.Operand = l.to; lits++; }
+                                if (l.mod == modName && l.method == method.Name && l.from == str) { ins.Operand = l.to; edits++; }
                         }
                         else if (ins.Operand is IMethodDescriptor md && Redirects.TryGetValue(md.FullName, out string target))
                             sites.Add((ins, target));
@@ -73,8 +74,8 @@ internal static class Program
             foreach (TypeDefinition t in old) module.TopLevelTypes.Remove(t);
             if (sites.Count == 0)
             {
-                if (lits > 0) module.Write(Path.Combine(outDir, Path.GetFileName(path)));
-                Console.WriteLine($"{Path.GetFileName(path)}: {(lits > 0 ? $"{lits} literal(s)" : "nothing to fix")}");
+                if (edits > 0) module.Write(Path.Combine(outDir, Path.GetFileName(path)));
+                Console.WriteLine($"{Path.GetFileName(path)}: {(edits > 0 ? $"{edits} edit(s)" : "nothing to fix")}");
                 continue;
             }
 
@@ -95,5 +96,32 @@ internal static class Program
             Console.WriteLine($"{Path.GetFileName(path)}: {sites.Count} call(s) -> {string.Join(", ", sites.Select(s => s.target).Distinct())}");
         }
         return 0;
+    }
+
+    // If the mod page failed to build, Back and Confirm must still work on vanilla pages.
+    private static bool GuardMissingSettingsPage(MethodDefinition method)
+    {
+        string lookup = (method.DeclaringType.Name.ToString(), method.Name.ToString()) switch
+        {
+            ("ModSettingsPatches", "GetSettingsTab" or "GetModSettingsGUI") => "Find",
+            ("AddModSettingsButton", "ShowModSettings") => "GetModSettingsGUI",
+            ("DisableModSettingsWhenBackPressed", "Prefix") => "GetSettingsTab",
+            ("CallModConfirmWhenButtonPressed", "Prefix") => "GetModSettingsGUI",
+            _ => null
+        };
+        if (lookup == null) return false;
+        var code = method.CilMethodBody.Instructions;
+        var call = code.Single(i => i.Operand is IMethodDescriptor m && m.Name == lookup);
+        int at = code.IndexOf(call) + 1;
+        if (code[at].OpCode == CilOpCodes.Dup) return false;
+        var resume = code[at].CreateLabel();
+        code.Insert(at++, new CilInstruction(CilOpCodes.Dup));
+        code.Insert(at++, new CilInstruction(CilOpCodes.Brtrue_S, resume));
+        code.Insert(at++, new CilInstruction(CilOpCodes.Pop));
+        if (lookup == "Find") code.Insert(at++, new CilInstruction(CilOpCodes.Ldnull));
+        else if (method.DeclaringType.Name == "CallModConfirmWhenButtonPressed")
+            code.Insert(at++, new CilInstruction(CilOpCodes.Ldc_I4_1));
+        code.Insert(at, new CilInstruction(CilOpCodes.Ret));
+        return true;
     }
 }

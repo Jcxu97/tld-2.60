@@ -57,7 +57,7 @@ internal static class AffixPatches
 		ItemRoll a = AffixStore.GetOrRoll(stack);
 		ItemRoll b = AffixStore.GetOrRoll(incoming);
 		if (a == b) return true;
-		if (a == null || b == null || a.t != b.t || a.m != b.m || a.d != b.d || a.a.Count != b.a.Count) return false;
+		if (a == null || b == null || a.t != b.t || a.m != b.m || a.d != b.d || a.n != b.n || a.a.Count != b.a.Count) return false;
 		foreach (var pair in a.a)
 			if (!b.a.TryGetValue(pair.Key, out float value) || value != pair.Value) return false;
 		return System.Linq.Enumerable.SequenceEqual(a.x ?? new(), b.x ?? new());
@@ -221,8 +221,10 @@ internal static class AffixPatches
 	[HarmonyPatch(typeof(GearItem), "GetItemWeightKG", new Type[] { typeof(float), typeof(bool) })]
 	private static class GearItemWeight
 	{
-		private static void Postfix(GearItem __instance, ref ItemWeight __result)
+		private static void Postfix(GearItem __instance, bool ignoreClothingBonus, ref ItemWeight __result)
 		{
+			// 2.61 requests raw weight for recipe checks and ingredient removal, but not for encumbrance.
+			if (ignoreClothingBonus) return;
 			ItemRoll r = AffixStore.Get(__instance);
 			if (r != null && r.a.ContainsKey("weight"))
 			{
@@ -238,19 +240,16 @@ internal static class AffixPatches
 		[HarmonyPriority(Priority.Last)]
 		private static void Postfix(GunItem __instance, UnityEngine.GameObject projectile)
 		{
-			float bonus = AffixStore.Get(__instance.m_GearItem)?.Get("damage") ?? 0f;
-			if (bonus > 0f && projectile != null)
+			if (projectile == null || __instance.m_GunType == GunType.Camera) return;
+			ItemRoll roll = AffixStore.Get(__instance.m_GearItem);
+			vp_Bullet bullet = projectile.GetComponent<vp_Bullet>();
+			float damage = bullet != null ? bullet.Damage : __instance.m_DamageHP;
+			if (roll != null && damage > 0f)
 			{
-				vp_Bullet bullet = projectile.GetComponent<vp_Bullet>();
-				if (bullet != null)
-				{
-					bullet.Damage *= 1f + bonus;
-				}
+				damage = roll.Has("execute") ? 9999f : damage * (1f + roll.Get("damage"));
+				if (bullet != null) bullet.Damage = damage;
 			}
-			if (projectile != null)
-			{
-				AnomalyPatches.OnGunFired(__instance, projectile.GetComponent<vp_Bullet>()?.Damage ?? __instance.m_DamageHP);
-			}
+			AnomalyPatches.OnGunFired(__instance, roll, damage);
 		}
 	}
 
@@ -456,11 +455,36 @@ internal static class AffixPatches
 		private static void Postfix(GearItem __instance, ref string __result)
 		{
 			ItemRoll r = AffixStore.Get(__instance);
-			if (r != null && !string.IsNullOrEmpty(r.m))
+			if (r?.Top == true && r.n is int name)
+			{
+				__result = NamedItem(__instance, name);
+			}
+			else if (r != null && !string.IsNullOrEmpty(r.m))
 			{
 				__result = Material(__instance, r) + " " + __result;
 			}
 		}
+	}
+
+	// Some panels read the condition getter directly. Use the localized base data, never the patched DisplayName.
+	[HarmonyPatch(typeof(GearItem), "DisplayNameWithCondition", MethodType.Getter)]
+	private static class GearItemConditionName
+	{
+		private static void Postfix(GearItem __instance, ref string __result)
+		{
+			ItemRoll r = AffixStore.Get(__instance);
+			if (r?.Top == true && r.n is int name) __result = NamedItem(__instance, name);
+		}
+	}
+
+	private static string NamedItem(GearItem gi, int index)
+	{
+		string locId = gi.m_DisplayNameOverrideLocID;
+		string item = string.IsNullOrEmpty(locId) ? gi.GearItemData?.DisplayName : Localization.Get(locId);
+		bool zh = I18n.Zh;
+		string name = RelicNames.Get(index, zh);
+		if (string.IsNullOrEmpty(item)) return name;
+		return zh ? $"「{name}」{item}" : $"{name} ({item})";
 	}
 
 	private static string Material(GearItem gi, ItemRoll r)
@@ -483,12 +507,7 @@ internal static class AffixPatches
 			int mode = Settings.Instance.descMode;
 			if (r.Top && mode != 0 && r.d is int d && d >= 0 && d < Lore.Texts.Length)
 			{
-				string name = __instance.DisplayName;
-				string prefix = string.IsNullOrEmpty(r.m) ? null : Material(__instance, r) + " ";
-				if (prefix != null && name.StartsWith(prefix))
-				{
-					name = name.Substring(prefix.Length);
-				}
+				string name = r.n is int index ? RelicNames.Get(index, I18n.Zh) : __instance.DisplayName;
 				if (mode == 2)
 				{
 					sb.Append(__result).Append("\n\n");
@@ -503,7 +522,7 @@ internal static class AffixPatches
 			// Anomalies come before affixes, so a description too long for the panel loses affix lines first.
 			if (r.Top)
 			{
-				sb.Append("\n").Append(I18n.T("不会磨损，不会损坏，无法拆解", "Never wears out, never breaks, cannot be harvested"));
+				sb.Append("\n").Append(I18n.T("？？？ · 不会磨损，不会损坏，无法拆解", "??? · Never wears out, never breaks, cannot be harvested"));
 				foreach (string id in r.x ?? new System.Collections.Generic.List<string>())
 				{
 					if (Anomalies.TryGetText(id, out string anomaly, out string text))

@@ -118,6 +118,9 @@ internal static class Patch_UT_GearItemDeserialize
 {
     static void Postfix(GearItem __instance)
     {
+#if !STORY_EDITION
+        if (Patch_Flask_Restore.Active) Patch_Flask_SweetDrinks.EnsureDrink(__instance);
+#endif
         try
         {
             var s = ModMain.Settings;

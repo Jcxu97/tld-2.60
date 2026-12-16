@@ -14,6 +14,8 @@ internal static class AffixStore
 
 	private static Dictionary<string, ItemRoll> rolls = new Dictionary<string, ItemRoll>();
 
+	private static readonly HashSet<int> takenNames = new HashSet<int>();
+
 	private static readonly Dictionary<System.IntPtr, (int id, string guid)> keyCache = new Dictionary<System.IntPtr, (int, string)>();
 
 	private static bool loaded;
@@ -29,6 +31,7 @@ internal static class AffixStore
 	internal static void Reset()
 	{
 		rolls.Clear();
+		takenNames.Clear();
 		keyCache.Clear();
 		seedUses.Clear();
 		loaded = false;
@@ -52,6 +55,8 @@ internal static class AffixStore
 		if (!string.IsNullOrEmpty(json))
 		{
 			rolls = JsonConvert.DeserializeObject<Dictionary<string, ItemRoll>>(json) ?? new Dictionary<string, ItemRoll>();
+			foreach (ItemRoll roll in rolls.Values)
+				if (roll?.n is int name) takenNames.Add(name);
 		}
 		MelonLogger.Msg($"[RarityRework] loaded {rolls.Count} rolled items for save {SaveGameSystem.GetCurrentSaveName()}");
 	}
@@ -130,7 +135,17 @@ internal static class AffixStore
 			dirty |= AffixCatalog.RemoveInapplicable(gi, AffixCatalog.KindOf(gi), roll);
 			roll.ApplicabilityChecked = true;
 		}
+		if (roll.Top && roll.n == null) NameRelic(gi, key, roll);
 		return roll;
+	}
+
+	private static void NameRelic(GearItem gi, string key, ItemRoll roll)
+	{
+		string model = gi.name.Replace("(Clone)", "").Trim();
+		string region = gi.m_ClothingItem == null ? null : gi.m_ClothingItem.m_Region.ToString();
+		uint seed = Fnv(key);
+		roll.n = RelicNames.ClaimForModel(model, seed, takenNames) ?? RelicNames.Claim(roll, region, Fnv(model), seed, takenNames);
+		dirty = true;
 	}
 
 	internal static ItemRoll GetOrRoll(GearItem gi)
@@ -164,6 +179,7 @@ internal static class AffixStore
 		seedUses.TryGetValue(seedSource, out int uses);
 		seedUses[seedSource] = uses + 1;
 		roll = AffixCatalog.Roll(gi, kind, Fnv($"{SaveGameSystem.GetCurrentSaveName()}:{seedSource}#{uses}"));
+		if (roll.Top) NameRelic(gi, key, roll);
 		rolls[key] = roll;
 		dirty = true;
 		MelonLogger.Msg($"[RarityRework] rolled {gi.name} guid {key}: tier {roll.t} {roll.m} {JsonConvert.SerializeObject(roll.a)} {(roll.x == null ? "" : string.Join(",", roll.x))}");

@@ -872,7 +872,7 @@ internal static class Feats
                     if (feat == null) { fail++; continue; }
                     string name = ((UnityEngine.Object)feat).name;
 
-                    // 强制 SetNormalizedProgress(1) — 不管是否已 unlocked
+                    if (feat.IsUnlocked()) { ok++; continue; }
                     feat.SetNormalizedProgress(1.0f);
 
                     // 额外：布尔型 feat 直接设 m_Unlocked 字段
