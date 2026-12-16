@@ -8,7 +8,12 @@ OLD = ROOT + '/OLD文件，不用管，V2.55老版本的东西在里面'
 def _fetch(js_promise, wait=60):
     eval_js("window.__b=null;(%s).then(r=>r.text()).then(t=>window.__b=t).catch(e=>window.__b=JSON.stringify({err:String(e)}))" % js_promise)
     for _ in range(wait * 4):
-        v = eval_js('window.__b')
+        try:
+            v = eval_js('window.__b')
+        except TimeoutError:
+            # The page already sent the request. Only retry reading its result.
+            time.sleep(0.25)
+            continue
         if v:
             j = json.loads(v)
             if j.get('err') or j.get('errno') not in (None, 0):
