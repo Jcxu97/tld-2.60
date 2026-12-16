@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.2.0</Version>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <TldRoot Condition="'$(TldRoot)' == ''">D:\Steam\steamapps\common\TheLongDark</TldRoot>
+    <NuGetAudit>false</NuGetAudit>
+    <ReferenceArtifacts>$(MSBuildProjectDirectory)\obj\reference</ReferenceArtifacts>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="NativeMaterials\Models\FieldModels.bin" LogicalName="RarityRpg.FieldModels" />
+    <EmbeddedResource Include="NativeMaterials\Icons\*.png" LogicalName="RarityRpg.Materials.%(Filename).png" />
+    <None Remove="Resources\M5Content.json" />
+    <EmbeddedResource Include="Resources\M5Content.json" LogicalName="RarityRpg.Resources.M5Content.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(TldRoot)\MelonLoader\Il2CppAssemblies\*.dll" Exclude="$(TldRoot)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" Private="false" />
+    <!-- The generated CoreModule exports an IL2CPP NullableAttribute with no CLR constructor. -->
+    <Reference Include="$(TldRoot)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" Aliases="UnityCore" Private="false" />
+    <Reference Include="$(TldRoot)\MelonLoader\net6\MelonLoader.dll;$(TldRoot)\MelonLoader\net6\0Harmony.dll;$(TldRoot)\MelonLoader\net6\Il2CppInterop.Runtime.dll;$(TldRoot)\MelonLoader\net6\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(TldRoot)\Mods\ModData.dll;$(TldRoot)\Mods\ModSettings.dll;$(TldRoot)\Mods\ModComponent.dll" Private="false" />
+    <Reference Include="$(ReferenceArtifacts)\bin\RarityRework\release\RarityRework.dll" Private="false" />
+  </ItemGroup>
+  <!-- Keep the sibling project's existing bin/obj intact, even when they contain an older release. -->
+  <Target Name="BuildRarityRework" BeforeTargets="ResolveAssemblyReferences">
+    <MSBuild Projects="..\RarityRework\RarityRework.csproj" Targets="Restore;Build"
+             Properties="Configuration=Release;ArtifactsPath=$(ReferenceArtifacts);TldRoot=$(TldRoot);NuGetAudit=false" />
+  </Target>
+</Project>
